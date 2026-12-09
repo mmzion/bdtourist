@@ -1,1227 +1,1745 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Zion Sports — Ultimate OTT</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>আমার বাংলাদেশ</title>
+<meta name="description" content="বাংলাদেশের ৬৪ জেলার ইন্টারঅ্যাক্টিভ ভ্রমণ ম্যাপ।">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23006A4E'/><circle cx='50' cy='50' r='26' fill='%23F42A41'/></svg>">
 
-    <meta property="og:type" content="website">
-    <meta property="og:title" content="Zion Sports — Ultimate OTT">
-    <meta property="og:description" content="Watch Live Premium Streams on Zion Sports.">
-    <meta property="og:image" content="https://i.ibb.co.com/ymJhZWxG/1000075445-clean.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="https://cdn.plyr.io/3.7.8/plyr.css" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --purple-primary: #7c3aed;
-            --purple-glow: rgba(124, 58, 237, 0.4);
-            --purple-bg-dark: #090514;
-            --panel-bg: rgba(22, 14, 45, 0.6);
-            --card-border: rgba(124, 58, 237, 0.15);
-            --font-display: 'Manrope', 'Segoe UI', sans-serif;
-            --font-body: 'Inter', 'Segoe UI', Roboto, sans-serif;
-        }
+<!-- Leaflet — 100% ফ্রি -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-        * { box-sizing: border-box; }
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --green:#006A4E;
+  --green-dark:#00432f;
+  --green-light:#0b8a67;
+  --red:#F42A41;
+  --ink:#0f231c;
+  --muted:#5f7068;
+  --cream:#f4f7f4;
+  --line:#e0e7e2;
+  --card:#fff;
+  --shadow:0 8px 30px rgba(0,60,44,.18);
+}
+html,body{height:100%;overflow:hidden}
+body{
+  font-family:'Hind Siliguri',system-ui,-apple-system,sans-serif;
+  background:#dfe8e3;
+  color:var(--ink);
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input{font-family:inherit}
+a{text-decoration:none;color:inherit}
+img{max-width:100%;display:block}
 
-        body { 
-            background:
-                radial-gradient(ellipse 900px 480px at 50% -8%, rgba(124, 58, 237, 0.20), transparent 60%),
-                radial-gradient(ellipse 700px 400px at 100% 10%, rgba(236, 72, 153, 0.08), transparent 55%),
-                var(--purple-bg-dark) !important;
-            background-attachment: fixed;
-            color: #f1f5f9 !important; 
-            font-family: var(--font-body); 
-            min-height: 100vh; 
-            margin: 0;
-            padding: 0;
-        }
+/* ============ ম্যাপ ============ */
+#map{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:1;
+  background:#dfe8e3;
+}
 
-        .hidden { display: none !important; }
+/* Leaflet কাস্টমাইজ */
+.leaflet-container{
+  font-family:'Hind Siliguri',sans-serif;
+  background:#dfe8e3;
+}
+.leaflet-control-attribution{
+  background:rgba(255,255,255,.85)!important;
+  font-size:.68rem!important;
+  padding:2px 8px!important;
+  border-radius:8px 0 0 0!important;
+  color:var(--muted)!important;
+}
+.leaflet-control-attribution a{color:var(--green)!important}
+.leaflet-control-zoom{
+  border:none!important;
+  box-shadow:var(--shadow)!important;
+  border-radius:14px!important;
+  overflow:hidden;
+  margin-right:18px!important;
+  margin-bottom:18px!important;
+}
+.leaflet-control-zoom a{
+  background:#fff!important;
+  color:var(--green-dark)!important;
+  border-color:var(--line)!important;
+  width:40px!important;
+  height:40px!important;
+  line-height:40px!important;
+  font-size:1.25rem!important;
+  font-weight:700!important;
+  transition:.2s;
+}
+.leaflet-control-zoom a:hover{
+  background:var(--green)!important;
+  color:#fff!important;
+}
+.leaflet-control-zoom-in{border-bottom:1px solid var(--line)!important}
 
-        .ott-nav { 
-            background: rgba(9, 5, 20, 0.85) !important; 
-            backdrop-filter: blur(20px); 
-            height: 55px; 
-            display: flex; 
-            align-items: center; 
-            padding: 0 15px; 
-            border-bottom: 1px solid rgba(124, 58, 237, 0.2); 
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
-            position: sticky;
-            top: 0;
-            z-index: 2200;
-        }
-        .ott-nav .brand { font-weight: 800; letter-spacing: 0.5px; display: flex; align-items: center; gap: 6px; }
-        .ott-nav .brand i { color: var(--purple-primary); font-size: 18px; }
-        .ott-nav .brand-text {
-            font-family: var(--font-display);
-            font-weight: 800;
-            background: linear-gradient(135deg, #d8b4fe, #7c3aed 55%, #f472b6);
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-        }
+/* জেলা মার্কার */
+.district-marker{
+  transition:filter .2s;
+}
+.district-marker:hover{
+  filter:drop-shadow(0 0 8px rgba(0,106,78,.8));
+}
 
-        .theater-screen-sticky-wrapper {
-            position: -webkit-sticky;
-            position: sticky;
-            top: 0;
-            z-index: 2090; 
-            background: #000;
-            width: 100%;
-            transition: box-shadow .25s ease, border-radius .25s ease;
-        }
-        .theater-screen-sticky-wrapper.is-stuck {
-            box-shadow: 0 12px 28px rgba(0,0,0,0.85);
-        }
+/* টুলটিপ */
+.leaflet-tooltip.district-tip{
+  font-family:'Hind Siliguri',sans-serif;
+  font-weight:600;
+  font-size:.85rem;
+  background:var(--green-dark);
+  color:#fff;
+  border:none;
+  border-radius:8px;
+  padding:5px 12px;
+  box-shadow:0 4px 14px rgba(0,0,0,.3);
+}
+.leaflet-tooltip.district-tip::before{border-top-color:var(--green-dark)}
+.leaflet-tooltip.district-tip.visited{background:var(--red)}
+.leaflet-tooltip.district-tip.visited::before{border-top-color:var(--red)}
 
-        .theater-screen-sticky-wrapper.mini-player {
-            position: fixed !important;
-            top: auto !important;
-            bottom: 84px;
-            right: 10px;
-            width: 152px;
-            border-radius: 12px;
-            overflow: hidden;
-            box-shadow: 0 10px 28px rgba(0,0,0,0.65);
-            border: 1px solid rgba(124, 58, 237, 0.45);
-            z-index: 2500;
-        }
-        .theater-screen-sticky-wrapper.mini-player .theater-screen { aspect-ratio: 16 / 9; }
-        .theater-screen-sticky-wrapper.mini-player .plyr__controls,
-        .theater-screen-sticky-wrapper.mini-player .unmute-overlay { display: none !important; }
-        .theater-screen-sticky-wrapper.mini-player iframe { pointer-events: none; }
+/* পপআপ */
+.leaflet-popup-content-wrapper{
+  border-radius:16px!important;
+  box-shadow:0 20px 60px rgba(0,0,0,.25)!important;
+  padding:0!important;
+  overflow:hidden;
+}
+.leaflet-popup-content{
+  margin:0!important;
+  min-width:250px;
+  line-height:1.5;
+}
+.leaflet-popup-tip{
+  box-shadow:0 6px 18px rgba(0,0,0,.2)!important;
+}
+.leaflet-popup-close-button{
+  color:#fff!important;
+  top:8px!important;
+  right:8px!important;
+  width:28px!important;
+  height:28px!important;
+  font-size:20px!important;
+  border-radius:50%;
+  display:grid!important;
+  place-items:center;
+  transition:.2s;
+}
+.leaflet-popup-close-button:hover{
+  background:rgba(255,255,255,.2);
+}
 
-        .mini-player-tap-zone {
-            position: absolute;
-            inset: 0;
-            z-index: 5;
-            display: none;
-            cursor: pointer;
-            background: transparent;
-        }
-        .theater-screen-sticky-wrapper.mini-player .mini-player-tap-zone { display: block; }
+.popup-head{
+  background:linear-gradient(135deg,var(--green),var(--green-dark));
+  color:#fff;
+  padding:16px 18px 14px;
+}
+.popup-head h3{
+  font-size:1.15rem;
+  font-weight:700;
+  margin-bottom:3px;
+}
+.popup-head span{
+  font-size:.8rem;
+  opacity:.9;
+}
+.popup-body{
+  padding:14px 18px 16px;
+  background:#fff;
+}
+.popup-body > p{
+  font-size:.87rem;
+  color:var(--muted);
+  line-height:1.6;
+  margin-bottom:12px;
+}
+.popup-actions{
+  display:flex;
+  gap:8px;
+}
+.popup-btn{
+  flex:1;
+  padding:9px 10px;
+  border-radius:10px;
+  font-size:.83rem;
+  font-weight:600;
+  text-align:center;
+  transition:.22s;
+  white-space:nowrap;
+}
+.btn-detail{
+  background:var(--green);
+  color:#fff;
+  box-shadow:0 4px 12px rgba(0,106,78,.3);
+}
+.btn-detail:hover{background:var(--green-dark);transform:translateY(-1px)}
+.btn-mark{
+  background:#eef2ef;
+  color:var(--green-dark);
+}
+.btn-mark:hover{background:#e2ebe6}
+.btn-mark.active{
+  background:var(--red);
+  color:#fff;
+}
 
-        .mini-player-close {
-            position: absolute;
-            top: 4px; right: 4px;
-            z-index: 6;
-            background: rgba(0,0,0,0.75);
-            color: #fff;
-            border: none;
-            width: 20px; height: 20px;
-            border-radius: 50%;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            font-size: 10px;
-            cursor: pointer;
-        }
-        .theater-screen-sticky-wrapper.mini-player .mini-player-close { display: flex; }
+/* ============ হেডার ============ */
+.header{
+  position:fixed;
+  top:0;left:0;right:0;
+  z-index:1000;
+  background:linear-gradient(135deg,rgba(0,106,78,.98),rgba(0,67,47,.98));
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  color:#fff;
+  padding:14px 22px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  box-shadow:0 4px 20px rgba(0,0,0,.2);
+}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:13px;
+  font-weight:700;
+  letter-spacing:.3px;
+  cursor:pointer;
+  user-select:none;
+}
+.brand-mark{
+  width:32px;height:32px;
+  border-radius:50%;
+  background:var(--red);
+  box-shadow:0 0 0 3px rgba(255,255,255,.25);
+  flex:none;
+  animation:pulse 3s ease-in-out infinite;
+  position:relative;
+}
+.brand-mark::after{
+  content:"";
+  position:absolute;
+  inset:-5px;
+  border-radius:50%;
+  border:1px solid rgba(255,255,255,.15);
+}
+@keyframes pulse{
+  0%,100%{box-shadow:0 0 0 3px rgba(255,255,255,.25)}
+  50%{box-shadow:0 0 0 9px rgba(255,255,255,.06)}
+}
+.brand-text{
+  display:flex;
+  flex-direction:column;
+  line-height:1.15;
+}
+.brand-text b{
+  font-size:1.25rem;
+  font-weight:700;
+}
+.brand-text small{
+  font-size:.75rem;
+  font-weight:400;
+  opacity:.8;
+  letter-spacing:.3px;
+}
 
-        #miniPlayerSentinel { height: 1px; width: 100%; }
+.header-stats{
+  display:flex;
+  gap:14px;
+  padding:8px 18px;
+  background:rgba(255,255,255,.12);
+  border-radius:999px;
+  font-size:.88rem;
+  border:1px solid rgba(255,255,255,.12);
+}
+.header-stats > div{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  white-space:nowrap;
+}
+.header-stats b{
+  color:#ffd166;
+  font-weight:700;
+  font-size:1.05rem;
+}
+.header-stats span{opacity:.9}
 
-        .theater-screen { 
-            position: relative; 
-            width: 100%; 
-            aspect-ratio: 16 / 9; 
-            overflow: hidden; 
-            background: #000;
-        }
-        
-        #plyr-wrapper { width: 100%; height: 100%; position: absolute; top:0; left:0; z-index: 1; }
-        video { width: 100% !important; height: 100% !important; background: #000; object-fit: contain !important; }
-        .plyr { width: 100%; height: 100%; }
+/* ============ ফ্লোটিং সার্চ ============ */
+.search-wrap{
+  position:fixed;
+  top:88px;
+  left:20px;
+  z-index:900;
+  width:min(370px,calc(100vw - 40px));
+}
+.search-box{
+  background:#fff;
+  border-radius:16px;
+  box-shadow:var(--shadow);
+  display:flex;
+  align-items:center;
+  padding:0 16px;
+  border:1.5px solid rgba(255,255,255,.5);
+  transition:.25s;
+}
+.search-box:focus-within{
+  box-shadow:0 12px 40px rgba(0,106,78,.25);
+  border-color:var(--green);
+}
+.search-box svg{
+  width:18px;height:18px;
+  opacity:.4;
+  flex:none;
+  color:var(--ink);
+}
+.search-box input{
+  border:none;
+  outline:none;
+  padding:13px 10px;
+  font-size:.95rem;
+  width:100%;
+  background:transparent;
+  color:var(--ink);
+}
+.search-box input::placeholder{color:#8b9a92}
+.clear-btn{
+  width:24px;height:24px;
+  border-radius:50%;
+  background:#eef2ef;
+  color:var(--muted);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  font-size:.9rem;
+  flex:none;
+  transition:.2s;
+}
+.clear-btn:hover{background:#e2ebe6}
+.clear-btn.show{display:flex}
 
-        /* Iframe Player Styles */
-        #iframe-player {
-            width: 100%;
-            height: 100%;
-            border: none;
-            position: absolute;
-            top: 0;
-            left: 0;
-            z-index: 2;
-            background: #000;
-        }
+/* ============ লেজেন্ড ============ */
+.legend{
+  position:fixed;
+  top:88px;
+  right:20px;
+  z-index:900;
+  background:#fff;
+  border-radius:14px;
+  box-shadow:var(--shadow);
+  padding:13px 18px;
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+  font-size:.85rem;
+  font-weight:500;
+  color:var(--muted);
+  min-width:160px;
+}
+.legend-title{
+  font-weight:700;
+  color:var(--green-dark);
+  font-size:.8rem;
+  letter-spacing:.5px;
+  margin-bottom:2px;
+  padding-bottom:8px;
+  border-bottom:1px dashed var(--line);
+}
+.legend-item{
+  display:flex;
+  align-items:center;
+  gap:9px;
+}
+.legend-item i{
+  width:13px;height:13px;
+  border-radius:50%;
+  flex:none;
+  display:block;
+}
+.dot-v{background:var(--green);box-shadow:0 0 0 3px rgba(0,106,78,.18)}
+.dot-u{background:#b9c3bd;box-shadow:0 0 0 3px rgba(185,195,189,.3)}
 
-        .text-watermark {
-            position: absolute;
-            top: 15px;
-            right: 20px;
-            z-index: 50;
-            pointer-events: none;
-            font-family: var(--font-display);
-            font-weight: 800;
-            font-size: 12px;
-            letter-spacing: 1.5px;
-            color: rgba(255, 255, 255, 0.4); 
-            text-transform: uppercase;
-            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8); 
-            user-select: none;
-            transition: all 0.3s ease;
-        }
-        .text-watermark span {
-            color: rgba(124, 58, 237, 0.5);
-        }
-        .plyr--fullscreen-active .text-watermark {
-            font-size: 16px;
-            top: 25px;
-            right: 30px;
-        }
-        .theater-screen-sticky-wrapper.mini-player .text-watermark {
-            font-size: 8px;
-            top: 6px;
-            right: 26px;
-            letter-spacing: 0.5px;
-        }
+/* ============ হিন্ট ============ */
+.map-hint{
+  position:fixed;
+  bottom:24px;
+  left:50%;
+  transform:translateX(-50%);
+  z-index:900;
+  background:rgba(0,67,47,.95);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  color:#fff;
+  border-radius:999px;
+  padding:11px 24px;
+  font-size:.88rem;
+  font-weight:500;
+  box-shadow:0 12px 32px rgba(0,0,0,.28);
+  display:flex;
+  align-items:center;
+  gap:9px;
+  animation:fadeInUp .6s .3s both;
+  pointer-events:none;
+}
+.map-hint span{font-size:1.15rem}
+@keyframes fadeInUp{
+  from{opacity:0;transform:translateX(-50%) translateY(20px)}
+  to{opacity:1;transform:translateX(-50%) translateY(0)}
+}
+.map-hint.hide{display:none}
 
-        .player-loader {
-            position: absolute;
-            inset: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-direction: column;
-            gap: 10px;
-            background: radial-gradient(ellipse at center, rgba(124,58,237,0.08), #000 75%);
-            z-index: 3;
-            pointer-events: none;
-            transition: opacity .25s ease;
-        }
-        .player-loader.hidden { opacity: 0; visibility: hidden; }
-        .spinner-ring {
-            width: 36px; height: 36px;
-            border: 3px solid rgba(124, 58, 237, 0.2);
-            border-top-color: var(--purple-primary);
-            border-radius: 50%;
-            animation: spin 0.8s linear infinite;
-        }
-        @keyframes spin { to { transform: rotate(360deg); } }
-        .player-loader span { font-family: var(--font-display); font-size: 11px; color: #a78bfa; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; }
+/* ============ প্রোগ্রেস পিল ============ */
+.progress-pill{
+  position:fixed;
+  bottom:24px;
+  left:20px;
+  z-index:900;
+  background:#fff;
+  border-radius:16px;
+  box-shadow:var(--shadow);
+  padding:12px 20px;
+  display:flex;
+  align-items:center;
+  gap:14px;
+  border:1px solid var(--line);
+}
+.ring{
+  --p:0;
+  width:60px;height:60px;
+  border-radius:50%;
+  background:conic-gradient(var(--red) calc(var(--p)*1%),#e4e9e5 0);
+  display:grid;
+  place-items:center;
+  position:relative;
+  flex:none;
+  transition:background .8s cubic-bezier(.22,1,.36,1);
+}
+.ring::after{
+  content:"";
+  position:absolute;
+  inset:6px;
+  border-radius:50%;
+  background:#fff;
+  box-shadow:inset 0 2px 8px rgba(0,60,44,.08);
+}
+.ring b{
+  position:relative;
+  z-index:2;
+  font-size:.95rem;
+  font-weight:700;
+  color:var(--green-dark);
+}
+.pill-text{line-height:1.25}
+.pill-text b{
+  display:block;
+  font-size:1.08rem;
+  font-weight:700;
+  color:var(--green-dark);
+}
+.pill-text span{
+  font-size:.78rem;
+  color:var(--muted);
+}
 
-        .unmute-overlay {
-            position: absolute;
-            bottom: 14px; left: 50%; transform: translateX(-50%);
-            z-index: 4;
-            background: rgba(0,0,0,0.7);
-            border: 1px solid rgba(124,58,237,0.5);
-            color: #fff;
-            font-size: 12px;
-            font-weight: 600;
-            padding: 7px 16px;
-            border-radius: 30px;
-            cursor: pointer;
-            display: none;
-            align-items: center;
-            gap: 6px;
-            backdrop-filter: blur(6px);
-        }
-        .unmute-overlay.show { display: inline-flex; }
+/* ============ ফুটার (♥ + ফেসবুক) ============ */
+.footer-bar{
+  position:fixed;
+  bottom:24px;
+  right:20px;
+  z-index:900;
+  display:flex;
+  align-items:center;
+  gap:14px;
+  background:rgba(0,67,47,.95);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  color:#fff;
+  padding:10px 20px;
+  border-radius:999px;
+  box-shadow:0 12px 32px rgba(0,0,0,.28);
+  font-size:.85rem;
+  font-weight:500;
+}
+.footer-bar .heart{
+  color:var(--red);
+  font-size:1.15rem;
+  animation:beat 1.6s ease-in-out infinite;
+  display:inline-block;
+}
+@keyframes beat{
+  0%,100%{transform:scale(1)}
+  20%{transform:scale(1.25)}
+  40%{transform:scale(1)}
+  60%{transform:scale(1.15)}
+}
+.footer-bar .fb-link{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  padding:6px 14px;
+  border-radius:999px;
+  background:#1877F2;
+  color:#fff;
+  font-weight:600;
+  font-size:.83rem;
+  transition:.22s;
+}
+.footer-bar .fb-link:hover{
+  background:#0a5ecc;
+  transform:translateY(-1px);
+}
+.footer-bar .fb-link svg{
+  width:14px;height:14px;
+  fill:#fff;
+}
 
-        .ott-dashboard { padding: 12px; }
+/* ============ প্যানেল ============ */
+.panel-overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(8,30,23,.5);
+  backdrop-filter:blur(3px);
+  z-index:1100;
+  opacity:0;
+  visibility:hidden;
+  transition:.3s;
+}
+.panel-overlay.open{opacity:1;visibility:visible}
 
-        .stream-details { 
-            background: linear-gradient(135deg, rgba(124, 58, 237, 0.12), rgba(22, 14, 45, 0.75));
-            padding: 10px 14px; 
-            border-radius: 12px; 
-            border: 1px solid rgba(124, 58, 237, 0.18); 
-            display: flex; 
-            align-items: center; 
-            gap: 12px; 
-            position: relative; 
-        }
-        .active-logo-img { width: 32px; height: 32px; object-fit: contain; border-radius: 6px; background: rgba(255,255,255,0.08); padding: 3px; border: 1px solid rgba(124, 58, 237, 0.3); flex-shrink: 0; }
-        #activeTitle { font-family: var(--font-display); font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.panel{
+  position:fixed;
+  top:0;
+  right:0;
+  bottom:0;
+  width:min(420px,100vw);
+  background:var(--cream);
+  z-index:1200;
+  display:flex;
+  flex-direction:column;
+  box-shadow:-10px 0 50px rgba(0,60,44,.25);
+  transform:translateX(100%);
+  transition:transform .4s cubic-bezier(.22,1,.36,1);
+}
+.panel.open{transform:translateX(0)}
 
-        .badge-live { 
-            background: linear-gradient(135deg, #ef4444, #dc2626); 
-            color: #fff; font-size: 9px; padding: 3px 7px; 
-            border-radius: 4px; text-transform: uppercase; font-weight: bold; 
-            flex-shrink: 0;
-            display: flex; align-items: center; gap: 4px;
-        }
-        .badge-live::before {
-            content: ''; width: 5px; height: 5px; border-radius: 50%; background: #fff;
-            animation: pulse-dot 1.4s infinite;
-        }
-        @keyframes pulse-dot { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+.panel-head{
+  background:linear-gradient(135deg,var(--green),var(--green-dark));
+  color:#fff;
+  padding:22px 22px 18px;
+  flex:none;
+}
+.panel-head-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:12px;
+  margin-bottom:16px;
+}
+.panel-title{
+  font-size:1.25rem;
+  font-weight:700;
+  margin-bottom:3px;
+}
+.panel-sub{
+  font-size:.85rem;
+  opacity:.85;
+}
+.close-panel{
+  width:36px;height:36px;
+  border-radius:50%;
+  background:rgba(255,255,255,.15);
+  color:#fff;
+  display:grid;
+  place-items:center;
+  font-size:1.3rem;
+  line-height:1;
+  transition:.25s;
+  flex:none;
+}
+.close-panel:hover{background:rgba(255,255,255,.3);transform:rotate(90deg)}
 
-        /* Manual Input Box Styles */
-        .manual-link-container {
-            display: flex;
-            gap: 8px;
-            margin-top: 15px;
-            background: rgba(22, 14, 45, 0.75);
-            padding: 12px;
-            border-radius: 10px;
-            border: 1px solid rgba(124, 58, 237, 0.2);
-        }
-        .manual-link-container input {
-            flex-grow: 1;
-            background: rgba(0, 0, 0, 0.4);
-            border: 1px solid rgba(124, 58, 237, 0.3);
-            color: #fff;
-            border-radius: 8px;
-            padding: 8px 12px;
-            font-size: 13px;
-            outline: none;
-            transition: border-color 0.2s;
-        }
-        .manual-link-container input:focus {
-            border-color: var(--purple-primary);
-        }
-        .manual-link-container button {
-            background: var(--purple-primary);
-            color: #fff;
-            border: none;
-            padding: 8px 16px;
-            border-radius: 8px;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.2s;
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
-        .manual-link-container button:hover {
-            box-shadow: 0 0 12px var(--purple-glow);
-            transform: translateY(-1px);
-        }
+.panel-progress{
+  display:flex;
+  align-items:center;
+  gap:16px;
+  background:rgba(255,255,255,.1);
+  padding:12px 16px;
+  border-radius:14px;
+}
+.panel-progress .ring{
+  width:52px;height:52px;
+  background:conic-gradient(#ffd166 calc(var(--p)*1%),rgba(255,255,255,.2) 0);
+}
+.panel-progress .ring::after{
+  inset:5px;
+  background:var(--green-dark);
+  box-shadow:none;
+}
+.panel-progress .ring b{color:#fff;font-size:.85rem}
+.panel-progress .pill-text b{color:#fff}
+.panel-progress .pill-text span{color:rgba(255,255,255,.75)}
 
-        .horizontal-panel { margin-top: 12px; background: var(--panel-bg); padding: 12px; border-radius: 14px; border: 1px solid rgba(124, 58, 237, 0.1); }
+.panel-tabs{
+  display:flex;
+  gap:6px;
+  padding:14px 18px;
+  background:#fff;
+  border-bottom:1px solid var(--line);
+  overflow-x:auto;
+  scrollbar-width:none;
+  flex:none;
+}
+.panel-tabs::-webkit-scrollbar{display:none}
+.tab{
+  padding:7px 15px;
+  border-radius:999px;
+  font-size:.85rem;
+  font-weight:500;
+  color:var(--muted);
+  background:#eef2ef;
+  transition:.22s;
+  white-space:nowrap;
+  flex:none;
+  border:1.4px solid transparent;
+}
+.tab:hover{background:#e2ebe6;color:var(--green)}
+.tab.active{
+  background:var(--green);
+  color:#fff;
+  box-shadow:0 4px 14px rgba(0,106,78,.32);
+}
 
-        .stream-actions { margin-left: auto; display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.panel-list{
+  flex:1;
+  overflow-y:auto;
+  padding:14px;
+}
+.panel-list::-webkit-scrollbar{width:8px}
+.panel-list::-webkit-scrollbar-track{background:transparent}
+.panel-list::-webkit-scrollbar-thumb{
+  background:#cdd9d2;
+  border-radius:99px;
+}
 
-        .btn-reload-stream {
-            background: rgba(124, 58, 237, 0.1);
-            color: #c084fc;
-            border: 1px solid rgba(124, 58, 237, 0.4);
-            padding: 6px 12px;
-            font-size: 11px;
-            font-weight: 700;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            cursor: pointer;
-            flex-shrink: 0;
-            transition: all 0.2s;
-        }
-        .btn-reload-stream:hover { background: rgba(124, 58, 237, 0.25); }
-        .btn-reload-stream:active { transform: scale(0.95); }
-        .btn-reload-stream.spinning i { animation: spin 0.6s linear; }
-        .btn-reload-stream.icon-only { padding: 6px 9px; }
-        .btn-reload-stream.active-toggle { background: var(--purple-primary); color: #fff; border-color: var(--purple-primary); box-shadow: 0 0 10px var(--purple-glow); }
+.district-item{
+  background:#fff;
+  border-radius:14px;
+  padding:14px 16px;
+  margin-bottom:9px;
+  display:flex;
+  align-items:center;
+  gap:13px;
+  cursor:pointer;
+  transition:.22s;
+  border:1.5px solid transparent;
+  box-shadow:0 1px 4px rgba(0,60,44,.04);
+}
+.district-item:hover{
+  transform:translateX(-3px);
+  box-shadow:0 4px 14px rgba(0,60,44,.08);
+  border-color:#cfe0d8;
+}
+.district-item.visited{
+  background:linear-gradient(135deg,#f0faf5,#ffffff);
+  border-color:#bfe3d5;
+}
+.di-tick{
+  width:38px;height:38px;
+  border-radius:11px;
+  background:#eef2ef;
+  color:#9aa8a1;
+  display:grid;
+  place-items:center;
+  font-size:1rem;
+  font-weight:700;
+  flex:none;
+  transition:.25s;
+}
+.district-item.visited .di-tick{
+  background:var(--green);
+  color:#fff;
+  box-shadow:0 4px 12px rgba(0,106,78,.3);
+}
+.di-body{flex:1;min-width:0}
+.di-name{
+  font-size:1rem;
+  font-weight:600;
+  color:var(--green-dark);
+  display:flex;
+  align-items:center;
+  gap:7px;
+  margin-bottom:3px;
+}
+.di-div{
+  font-size:.7rem;
+  font-weight:500;
+  color:var(--green);
+  background:#eef4f1;
+  padding:1px 8px;
+  border-radius:999px;
+  flex:none;
+}
+.di-spot{
+  font-size:.82rem;
+  color:var(--muted);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.di-arrow{
+  color:#c4d0c9;
+  font-size:1.1rem;
+  flex:none;
+  transition:.22s;
+}
+.district-item:hover .di-arrow{
+  color:var(--green);
+  transform:translateX(-2px);
+}
 
-        @media (min-width: 992px) { #autoRotateBtn { display: none; } }
+.empty-state{
+  text-align:center;
+  padding:60px 20px;
+  color:var(--muted);
+}
+.empty-state svg{opacity:.3;margin-bottom:14px}
+.empty-state p{font-size:.92rem}
 
-        .ott-tabs-wrapper { margin-top: 12px; background: rgba(22, 14, 45, 0.8); padding: 4px; border-radius: 10px; display: inline-flex; gap: 4px; border: 1px solid rgba(124, 58, 237, 0.15); width: 100%; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
-        .ott-tabs-wrapper::-webkit-scrollbar { display: none; }
-        .tab-trigger { background: transparent; color: #7c7299; border: none; padding: 9px 16px; font-size: 11px; font-weight: 700; text-transform: uppercase; border-radius: 7px; transition: all 0.2s; }
-        .tab-trigger:hover:not(.active) { color: #c4b5fd; background: rgba(124, 58, 237, 0.08); }
-        .tab-trigger.active { background: var(--purple-primary); color: #fff; box-shadow: 0 0 10px var(--purple-glow); }
+/* ============ মডাল ============ */
+.modal-overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(8,30,23,.55);
+  backdrop-filter:blur(6px);
+  z-index:2000;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:18px;
+  opacity:0;
+  visibility:hidden;
+  transition:.3s;
+}
+.modal-overlay.open{opacity:1;visibility:visible}
 
-        .tab-panel-content { width: 100%; }
-        .tab-panel-content.panel-grid-hidden { display: none !important; }
+.modal{
+  background:#fff;
+  border-radius:22px;
+  width:100%;
+  max-width:600px;
+  max-height:88vh;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  box-shadow:0 30px 80px rgba(0,0,0,.4);
+  transform:translateY(28px) scale(.97);
+  transition:.35s cubic-bezier(.22,1,.36,1);
+}
+.modal-overlay.open .modal{transform:translateY(0) scale(1)}
 
-        .section-heading {
-            font-family: var(--font-display);
-            font-size: 11px;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
-            color: #a78bfa;
-            margin: 14px 0 8px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .section-heading:first-child { margin-top: 0; }
-        .section-heading i { color: #f59e0b; }
+.modal-head{
+  background:linear-gradient(135deg,var(--green),var(--green-dark));
+  color:#fff;
+  padding:24px 26px 20px;
+  position:relative;
+  flex:none;
+}
+.modal-head h2{font-size:1.5rem;font-weight:700;margin-bottom:3px}
+.modal-head span{opacity:.85;font-size:.88rem}
+.modal-close{
+  position:absolute;
+  right:16px;top:16px;
+  width:36px;height:36px;
+  border-radius:50%;
+  background:rgba(255,255,255,.16);
+  color:#fff;
+  display:grid;
+  place-items:center;
+  font-size:1.3rem;
+  transition:.25s;
+  line-height:1;
+}
+.modal-close:hover{background:rgba(255,255,255,.3);transform:rotate(90deg)}
 
-        .trending-row .channel-card { border-color: rgba(245, 158, 11, 0.3); }
-        .trending-row .channel-card.active { border-color: var(--purple-primary); }
-        .trending-row .channel-card::before {
-            content: '🔥';
-            position: absolute;
-            top: -6px;
-            left: -6px;
-            font-size: 10px;
-            width: 17px; height: 17px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, #f59e0b, #ef4444);
-            display: flex; align-items: center; justify-content: center;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.45);
-            z-index: 2;
-        }
+.modal-body{
+  padding:20px 26px 24px;
+  overflow-y:auto;
+  flex:1;
+}
+.modal-body::-webkit-scrollbar{width:6px}
+.modal-body::-webkit-scrollbar-thumb{background:#cdd9d2;border-radius:99px}
 
-        .country-pill-row {
-            display: flex;
-            flex-wrap: nowrap;
-            overflow-x: auto;
-            gap: 6px;
-            padding-bottom: 6px;
-            margin-bottom: 4px;
-            scrollbar-width: none;
-        }
-        .country-pill-row::-webkit-scrollbar { display: none; }
-        .country-pill {
-            flex-shrink: 0;
-            background: rgba(124, 58, 237, 0.08);
-            border: 1px solid rgba(124, 58, 237, 0.25);
-            color: #c4b5fd;
-            font-size: 10px;
-            font-weight: 700;
-            padding: 6px 12px;
-            border-radius: 20px;
-            cursor: pointer;
-            white-space: nowrap;
-            transition: all .2s;
-        }
-        .country-pill:hover { background: rgba(124, 58, 237, 0.18); }
-        .country-pill.active { background: var(--purple-primary); color: #fff; border-color: var(--purple-primary); box-shadow: 0 0 10px var(--purple-glow); }
+.spot{
+  display:flex;
+  gap:14px;
+  padding:14px 0;
+  border-bottom:1px dashed var(--line);
+}
+.spot:last-child{border-bottom:none}
+.spot-num{
+  width:30px;height:30px;
+  border-radius:9px;
+  flex:none;
+  background:#eef4f1;
+  color:var(--green);
+  font-weight:700;
+  font-size:.88rem;
+  display:grid;
+  place-items:center;
+}
+.spot h4{
+  font-size:1.02rem;
+  font-weight:600;
+  color:var(--green-dark);
+  margin-bottom:3px;
+}
+.spot p{font-size:.89rem;color:var(--muted);line-height:1.6}
 
-        .iptv-grid-row {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
-            gap: 8px;
-            width: 100%;
-        }
-        .panel-grid-hidden { display: none !important; }
+.visit-btn{
+  width:calc(100% - 52px);
+  margin:0 26px 22px;
+  padding:14px;
+  border-radius:13px;
+  font-weight:600;
+  font-size:1rem;
+  transition:.28s;
+  background:var(--green);
+  color:#fff;
+  box-shadow:0 8px 24px rgba(0,106,78,.3);
+  flex:none;
+}
+.visit-btn:hover{
+  transform:translateY(-2px);
+  box-shadow:0 12px 30px rgba(0,106,78,.4);
+}
+.visit-btn.active{
+  background:var(--red);
+  box-shadow:0 8px 24px rgba(244,42,65,.32);
+}
 
-        @keyframes cardFadeIn {
-            from { opacity: 0; transform: translateY(6px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
+/* ============ টোস্ট ============ */
+.toast{
+  position:fixed;
+  bottom:110px;
+  left:50%;
+  transform:translateX(-50%) translateY(20px);
+  background:var(--green-dark);
+  color:#fff;
+  padding:12px 24px;
+  border-radius:999px;
+  font-size:.9rem;
+  font-weight:500;
+  box-shadow:0 12px 32px rgba(0,0,0,.3);
+  opacity:0;
+  visibility:hidden;
+  transition:.3s;
+  z-index:3000;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  max-width:calc(100vw - 40px);
+}
+.toast.show{
+  opacity:1;
+  visibility:visible;
+  transform:translateX(-50%) translateY(0);
+}
+.toast.red{background:var(--red)}
 
-        .channel-card { 
-            position: relative;
-            background: rgba(255,255,255,0.02); 
-            padding: 10px 6px; 
-            border-radius: 10px; 
-            cursor: pointer; 
-            display: flex; 
-            flex-direction: column; 
-            align-items: center; 
-            justify-content: center; 
-            text-align: center;
-            gap: 6px;
-            aspect-ratio: 1.1 / 1;
-            border: 1px solid var(--card-border); 
-            transition: transform 0.2s cubic-bezier(.4,0,.2,1), border-color 0.2s, background 0.2s, box-shadow 0.2s; 
-            width: 100%;
-            min-width: 0;
-            animation: cardFadeIn 0.3s ease backwards;
-            animation-delay: calc(var(--i, 0) * 18ms);
-        }
-        .channel-card:hover { transform: translateY(-3px); border-color: rgba(124, 58, 237, 0.4); background: rgba(124, 58, 237, 0.05); box-shadow: 0 8px 18px rgba(124, 58, 237, 0.18); }
-        .channel-card.active { border: 1.5px solid var(--purple-primary); background: rgba(124, 58, 237, 0.12); box-shadow: 0 0 18px rgba(124, 58, 237, 0.3); }
-        
-        .logo-img { width: 34px; height: 34px; object-fit: contain; border-radius: 6px; padding: 2px; background: rgba(255,255,255,0.04); }
-        .card-info-box { display: flex; flex-direction: column; align-items: center; width: 100%; overflow: hidden; }
-        .card-name { font-weight: 600; font-size: 10px; color: #cbd5e1; text-transform: uppercase; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; width: 100%; }
-
-        .health-dot {
-            position: absolute;
-            top: 6px;
-            right: 6px;
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: #6b7280;
-            box-shadow: 0 0 4px rgba(0,0,0,0.6);
-        }
-        .dot-good { background: #22c55e; box-shadow: 0 0 5px #22c55e; }
-        .dot-bad { background: #ef4444; }
-        .dot-unknown { background: #6b7280; }
-
-        @media (prefers-reduced-motion: reduce) {
-            .channel-card { animation: none !important; }
-        }
-
-        .plyr--video { --plyr-color-main: var(--purple-primary); }
-        .plyr__control--overlaid { background: rgba(124, 58, 237, 0.85) !important; }
-        .plyr__control--overlaid:hover { background: var(--purple-primary) !important; }
-        .plyr--video .plyr__controls { background: linear-gradient(transparent, rgba(0,0,0,0.85)); }
-
-        @media (min-width: 992px) {
-            .ott-main-layout {
-                display: grid;
-                grid-template-columns: 60% 40%;
-                gap: 20px;
-                padding: 20px;
-                max-width: 1300px;
-                margin: 0 auto;
-                align-items: start;
-            }
-            .left-column-wrapper {
-                position: sticky;
-                top: 20px;
-                z-index: 10;
-            }
-            .theater-screen-sticky-wrapper {
-                position: relative; 
-                border-radius: 14px;
-                overflow: hidden;
-                box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-                border: 1px solid rgba(124, 58, 237, 0.2);
-            }
-            .ott-dashboard { padding: 0 !important; }
-            .horizontal-panel {
-                max-height: calc(100vh - 150px);
-                overflow-y: auto;
-                padding-right: 5px;
-            }
-            .horizontal-panel::-webkit-scrollbar { width: 5px; }
-            .horizontal-panel::-webkit-scrollbar-thumb { background: var(--purple-primary); border-radius: 10px; }
-        }
-    </style>
+/* ============ রেসপন্সিভ ============ */
+@media(max-width:900px){
+  .header{padding:12px 16px}
+  .brand-text b{font-size:1.05rem}
+  .brand-text small{font-size:.7rem}
+  .brand-mark{width:28px;height:28px}
+  .header-stats{padding:6px 12px;gap:10px;font-size:.8rem}
+  .header-stats b{font-size:.95rem}
+  .legend{
+    top:auto;
+    bottom:100px;
+    right:14px;
+    padding:10px 14px;
+    min-width:auto;
+  }
+  .legend-title{display:none}
+  .legend-item{font-size:.78rem}
+  .search-wrap{
+    top:78px;
+    left:14px;
+    width:calc(100vw - 28px);
+  }
+  .progress-pill{
+    bottom:18px;
+    left:14px;
+    padding:10px 16px;
+    gap:12px;
+  }
+  .ring{width:52px;height:52px}
+  .ring b{font-size:.85rem}
+  .pill-text b{font-size:1rem}
+  .footer-bar{
+    bottom:18px;
+    right:14px;
+    padding:8px 14px;
+    font-size:.78rem;
+    gap:10px;
+  }
+  .footer-bar .fb-link{padding:5px 11px;font-size:.78rem}
+  .map-hint{
+    bottom:90px;
+    font-size:.8rem;
+    padding:9px 18px;
+  }
+}
+@media(max-width:640px){
+  .header-stats > div:last-child{display:none}
+  .brand-text small{display:none}
+  .brand-text b{font-size:1rem}
+  .legend{display:none}
+  .footer-bar .fb-text{display:none}
+}
+@media(max-width:420px){
+  .progress-pill{
+    left:50%;
+    transform:translateX(-50%);
+    bottom:16px;
+  }
+  .footer-bar{
+    bottom:78px;
+    left:50%;
+    right:auto;
+    transform:translateX(-50%);
+  }
+}
+</style>
 </head>
 <body>
 
-    <nav class="ott-nav"><div class="text-white brand"><i class="bi bi-play-circle"></i> <span class="brand-text">ZION SPORTS</span></div></nav>
+<!-- ============ ম্যাপ ============ -->
+<div id="map"></div>
 
-    <div class="ott-main-layout">
-        
-        <div class="left-column-wrapper">
-            <div class="theater-screen-sticky-wrapper" id="stickyWrapper">
-                <div class="theater-screen" id="theaterScreen">
-                    <div id="plyr-wrapper">
-                        <video id="player" playsinline controls autoplay></video>
-                    </div>
-                    
-                    <iframe id="iframe-player" class="hidden" sandbox="allow-scripts allow-same-origin allow-presentation allow-forms" allowfullscreen allow="autoplay; encrypted-media"></iframe>
+<!-- ============ হেডার ============ -->
+<header class="header">
+  <div class="brand" onclick="flyHome()">
+    <span class="brand-mark"></span>
+    <span class="brand-text">
+      <b>আমার বাংলাদেশ</b>
+      <small>৬৪ জেলার ভ্রমণ ম্যাপ</small>
+    </span>
+  </div>
 
-                    <div class="player-loader" id="playerLoader">
-                        <div class="spinner-ring"></div>
-                        <span>Loading Stream</span>
-                    </div>
-                    <button class="unmute-overlay" id="unmuteBtn"><i class="bi bi-volume-mute-fill"></i> Tap to unmute</button>
-                    <button class="mini-player-close" id="miniPlayerClose" aria-label="Close mini player"><i class="bi bi-x-lg"></i></button>
-                    <div class="mini-player-tap-zone" id="miniTapZone" aria-label="Expand player"></div>
-                </div>
-            </div>
-            
-            <div class="stream-details mt-3">
-                <span class="badge-live">Live</span>
-                <img id="activeLogo" src="" class="active-logo-img" alt="logo" onerror="this.style.display='none'">
-                <h1 class="h6 m-0" id="activeTitle">Loading Server...</h1>
+  <div class="header-stats">
+    <div><b id="navVisited">০</b> <span>/ ৬৪ জেলা</span></div>
+    <div><b id="navPct">০%</b> <span>সম্পন্ন</span></div>
+  </div>
+</header>
 
-                <div class="stream-actions">
-                    <button class="btn-reload-stream icon-only" id="autoRotateBtn" onclick="toggleAutoRotate()" title="Auto-rotate to landscape"><i class="bi bi-arrow-repeat"></i></button>
-                    <button class="btn-reload-stream" id="reloadBtn" onclick="reloadCurrentStream()"><i class="bi bi-arrow-clockwise"></i> Reload</button>
-                </div>
-            </div>
-            <div id="miniPlayerSentinel" aria-hidden="true"></div>
-        </div>
+<!-- ============ সার্চ ============ -->
+<div class="search-wrap">
+  <div class="search-box">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+      <circle cx="11" cy="11" r="7"></circle>
+      <path d="M20 20l-3.5-3.5"></path>
+    </svg>
+    <input type="text" id="searchInput" placeholder="জেলা বা দর্শনীয় স্থান খুঁজুন..." autocomplete="off">
+    <button class="clear-btn" id="clearBtn" aria-label="মুছুন">✕</button>
+  </div>
+</div>
 
-        <div class="container-fluid ott-dashboard">
-            
-            <div class="manual-link-container">
-                <input type="text" id="manualLinkInput" placeholder="Paste m3u8 link, embed URL, or Website Link to extract stream..." />
-                <button onclick="playManualStream()"><i class="bi bi-play-fill"></i> Play</button>
-            </div>
+<!-- ============ লেজেন্ড ============ -->
+<div class="legend">
+  <div class="legend-title">লেজেন্ড</div>
+  <div class="legend-item"><i class="dot-v"></i> ভ্রমণ করেছি</div>
+  <div class="legend-item"><i class="dot-u"></i> বাকি আছে</div>
+</div>
 
-            <div class="ott-tabs-wrapper mt-3">
-                <button id="tabFifa" class="tab-trigger active" onclick="togglePanelTab('fifa', this)"><i class="bi bi-trophy-fill me-1"></i> FIFA Premium</button>
-                <button id="tabNewLinks" class="tab-trigger" onclick="togglePanelTab('newlinks', this)"><i class="bi bi-star-fill me-1"></i> New Links</button>
-                <button id="tabSports" class="tab-trigger" onclick="togglePanelTab('sports', this)"><i class="bi bi-broadcast me-1"></i> Live Sports</button>
-                <button id="tabBangla" class="tab-trigger" onclick="togglePanelTab('bangla', this)"><i class="bi bi-flag-fill me-1"></i> Bangla TV</button>
-                <button id="tabChannels" class="tab-trigger" onclick="togglePanelTab('channels', this)"><i class="bi bi-tv me-1"></i> Live Channels</button>
-            </div>
+<!-- ============ হিন্ট ============ -->
+<div class="map-hint" id="mapHint">
+  <span>👇</span> ম্যাপে যেকোনো জেলায় ক্লিক করুন
+</div>
 
-            <div class="horizontal-panel">
-                <div id="fifaTabPanel" class="tab-panel-content"></div>
-                <div id="newlinksTabPanel" class="tab-panel-content panel-grid-hidden"></div>
-                <div id="sportsTabPanel" class="tab-panel-content panel-grid-hidden"></div>
-                <div id="banglaTabPanel" class="tab-panel-content panel-grid-hidden"></div>
-                <div id="channelsTabPanel" class="tab-panel-content panel-grid-hidden"></div>
-            </div>
-            
-            <div class="text-center mt-5 text-muted" style="font-size: 10px; opacity: 0.2;">© 2026 Zion Sports • Powered by GitHub Pages</div>
-        </div>
+<!-- ============ প্রোগ্রেস ============ -->
+<div class="progress-pill">
+  <div class="ring" id="progressRing">
+    <b id="progressPct">০%</b>
+  </div>
+  <div class="pill-text">
+    <b><span id="progressVisited">০</span> জেলা</b>
+    <span>ভ্রমণ সম্পন্ন</span>
+  </div>
+</div>
 
+<!-- ============ ফুটার (♥ + Facebook) ============ -->
+<div class="footer-bar">
+  <span class="heart">♥</span>
+  <a href="https://www.facebook.com/sabbirhossien.robin/" target="_blank" class="fb-link" rel="noopener">
+    <svg viewBox="0 0 24 24"><path d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07c0 6.03 4.39 11.03 10.13 11.93v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.89v2.25h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07z"/></svg>
+    <span class="fb-text">Facebook</span>
+  </a>
+</div>
+
+<!-- ============ সাইড প্যানেল ============ -->
+<div class="panel-overlay" id="panelOverlay"></div>
+<aside class="panel" id="panel">
+  <div class="panel-head">
+    <div class="panel-head-top">
+      <div>
+        <div class="panel-title">আমার ভ্রমণ অগ্রগতি</div>
+        <div class="panel-sub">যে জেলাগুলোতে ঘুরেছেন চিহ্নিত করুন</div>
+      </div>
+      <button class="close-panel" id="closePanel" aria-label="বন্ধ করুন">✕</button>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
-    <script src="https://cdn.dashjs.org/latest/dash.all.min.js"></script>
-    <script src="https://cdn.plyr.io/3.7.8/plyr.polyfilled.js"></script>
+    <div class="panel-progress">
+      <div class="ring" id="panelRing">
+        <b id="panelPct">০%</b>
+      </div>
+      <div class="pill-text">
+        <b><span id="panelVisited">০</span> জেলা</b>
+        <span>সম্পন্ন • <span id="panelRemain">৬৪</span> বাকি</span>
+      </div>
+    </div>
+  </div>
 
-    <script>
-        const PROXY_BASE_URL = ""; 
+  <div class="panel-tabs" id="panelTabs"></div>
+  <div class="panel-list" id="panelList"></div>
+</aside>
 
-        function buildProxyUrl(rawUrl, ch) {
-            if (!PROXY_BASE_URL) return rawUrl;
-            const p = new URL(PROXY_BASE_URL);
-            p.searchParams.set('url', rawUrl);
-            if (ch && ch.referer) p.searchParams.set('referer', ch.referer);
-            if (ch && ch.origin) p.searchParams.set('origin', ch.origin);
-            if (ch && ch['user-agent']) p.searchParams.set('ua', ch['user-agent']);
-            return p.toString();
+<!-- ============ মোডাল ============ -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="modalTitle">জেলার নাম</h2>
+      <span id="modalSub">বিভাগ • স্থান সংখ্যা</span>
+      <button class="modal-close" id="modalClose" aria-label="বন্ধ করুন">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <button class="visit-btn" id="visitBtn">○ ভ্রমণ করেছি হিসেবে চিহ্নিত করুন</button>
+  </div>
+</div>
+
+<!-- ============ টোস্ট ============ -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   বাংলাদেশের ৬৪ জেলা — সম্পূর্ণ ডেটা
+   ============================================================ */
+const DISTRICTS = [
+/* ---- ঢাকা বিভাগ ---- */
+{id:"dhaka",name:"ঢাকা",division:"ঢাকা",lat:23.8103,lng:90.4125,spots:[
+ ["লালবাগ কেল্লা","১৭ শতকের মোঘল দুর্গ, ঢাকার সবচেয়ে পরিচিত ঐতিহাসিক নিদর্শন।"],
+ ["আহসান মঞ্জিল","বুড়িগঙ্গা নদীর তীরে ঐতিহাসিক জমিদার বাড়ি ও জাদুঘর।"],
+ ["জাতীয় সংসদ ভবন","স্থপতি লুই কান ডিজাইন করা বিশ্বখ্যাত স্থাপত্যকীর্তি।"],
+ ["সদরঘাট","বুড়িগঙ্গা নদীতে লঞ্চ ভ্রমণের সূচনাস্থল।"]]},
+{id:"gazipur",name:"গাজীপুর",division:"ঢাকা",lat:23.9999,lng:90.4203,spots:[
+ ["ভাওয়াল জাতীয় উদ্যান","শালবনের ভেতরে হাঁটার দুর্দান্ত ট্রেইল ও বন্যপ্রাণী।"],
+ ["বঙ্গবন্ধু সাফারি পার্ক","বাসে চড়ে বন্য প্রাণী দেখার অভিজ্ঞতা।"],
+ ["নুহাশ পল্লী","হুমায়ূন আহমেদের স্মৃতিবিজড়িত সবুজ নিবাস।"]]},
+{id:"narayanganj",name:"নারায়ণগঞ্জ",division:"ঢাকা",lat:23.6238,lng:90.4999,spots:[
+ ["পানাম নগর","মোঘল আমলের পরিত্যক্ত শহর ও জমিদার বাড়ির সমারোহ।"],
+ ["সোনাকান্দা দুর্গ","শীতলক্ষ্যা নদীর তীরে প্রাচীন দুর্গ।"],
+ ["জিন্দা পার্ক","পরিবার নিয়ে দিন কাটানোর মনোরম বিনোদন কেন্দ্র।"]]},
+{id:"narsingdi",name:"নরসিংদী",division:"ঢাকা",lat:23.9227,lng:90.7177,spots:[
+ ["উয়ারী-বটেশ্বর","প্রাচীন সভ্যতার প্রত্নস্থল, বঙ্গের আদি ইতিহাসের সাক্ষী।"],
+ ["বালাপুর জমিদার বাড়ি","ব্রিটিশ আমলের বিশাল জমিদার বাড়ি।"],
+ ["পারুলিয়া জমিদার বাড়ি","পুরনো স্থাপত্য ও পুকুরঘেরা প্রাঙ্গণ।"]]},
+{id:"manikganj",name:"মানিকগঞ্জ",division:"ঢাকা",lat:23.8617,lng:90.0003,spots:[
+ ["বলিয়ারপুর জমিদার বাড়ি","সুপ্রাচীন স্থাপত্য ও টেরাকোটা নকশা।"],
+ ["তেওতা জমিদার বাড়ি","শীতলক্ষ্যার পাশে শান্ত ঐতিহ্যবাহী বাড়ি।"],
+ ["ধলেশ্বরী নদী","নৌকাভ্রমণ ও সন্ধ্যার মনোরম দৃশ্য।"]]},
+{id:"munshiganj",name:"মুন্সিগঞ্জ",division:"ঢাকা",lat:23.5422,lng:90.5305,spots:[
+ ["ইদ্রাকপুর দুর্গ","পদ্মা-ইছামতীর মোহনায় ঐতিহাসিক দুর্গ।"],
+ ["পদ্মা সেতু দর্শন পয়েন্ট","বিশাল সেতুর অপরূপ দৃশ্য দেখার সেরা জায়গা।"],
+ ["বিক্রমপুর","বাংলার প্রাচীন ঐতিহ্য ও প্রত্নতাত্ত্বিক এলাকা।"]]},
+{id:"tangail",name:"টাঙ্গাইল",division:"ঢাকা",lat:24.2513,lng:89.9167,spots:[
+ ["মহেরা জমিদার বাড়ি","সুন্দর স্থাপত্য ও বিস্তৃত প্রাঙ্গণের জমিদার বাড়ি।"],
+ ["আতিয়া মসজিদ","মোঘল স্থাপত্যের অনন্য নিদর্শন।"],
+ ["যমুনা সেতু","দেশের অন্যতম বৃহৎ নদী সেতুর দৃশ্য।"]]},
+{id:"kishoreganj",name:"কিশোরগঞ্জ",division:"ঢাকা",lat:24.4449,lng:90.7766,spots:[
+ ["নিকলী হাওর","বর্ষায় অথৈ পানি, শীতে পাখির কলরব।"],
+ ["শোলাকিয়া ঈদগাহ","দেশের সবচেয়ে বড় ঈদের জামাতের মাঠ।"],
+ ["জঙ্গলবাড়ি দুর্গ","ঐতিহাসিক দুর্গ ও জমিদার বাড়ির অবশেষ।"]]},
+{id:"faridpur",name:"ফরিদপুর",division:"ঢাকা",lat:23.6070,lng:89.8429,spots:[
+ ["পল্লী কবি জসীমউদ্‌দীনের বাড়ি","কবির স্মৃতিবিজড়িত বাড়ি ও জাদুঘর।"],
+ ["অম্বিকাপুর জমিদার বাড়ি","ভাঙা হলেও স্থাপত্যের সৌন্দর্য মুগ্ধ করে।"],
+ ["পদ্মা নদীর তীর","সূর্যাস্ত ও নৌকাভ্রমণের চমৎকার জায়গা।"]]},
+{id:"gopalganj",name:"গোপালগঞ্জ",division:"ঢাকা",lat:23.0051,lng:89.8266,spots:[
+ ["টুঙ্গিপাড়া","জাতির পিতার সমাধিসৌধ ও স্মৃতিসৌধ কমপ্লেক্স।"],
+ ["মধুমতি সেতু","নদীর বুকে দীর্ঘ সেতুর মনোরম দৃশ্য।"],
+ ["আড়পাড়া জমিদার বাড়ি","শতবর্ষী স্থাপত্য ও পুকুরঘাট।"]]},
+{id:"madaripur",name:"মাদারীপুর",division:"ঢাকা",lat:23.1640,lng:90.1897,spots:[
+ ["শকুনি হ্রদ","প্রাকৃতিক সৌন্দর্যে ঘেরা বিশাল জলাশয়।"],
+ ["রাজারামপুর জমিদার বাড়ি","প্রাচীন জমিদার বাড়ির ধ্বংসাবশেষ।"],
+ ["আউলিয়াপুর","পদ্মার চরে শান্ত পরিবেশ ও সবুজ প্রকৃতি।"]]},
+{id:"rajbari",name:"রাজবাড়ী",division:"ঢাকা",lat:23.7574,lng:89.6445,spots:[
+ ["গোয়ালন্দ ঘাট","পদ্মা নদীর গুরুত্বপূর্ণ নৌবন্দর ও ঘাট।"],
+ ["রাজবাড়ী জমিদার বাড়ি","সুসংরক্ষিত ঐতিহ্যবাহী জমিদার প্রাসাদ।"],
+ ["পদ্মা নদী ভ্রমণ","নৌকায় চড়ে নদীর অপরূপ সৌন্দর্য।"]]},
+{id:"shariatpur",name:"শরীয়তপুর",division:"ঢাকা",lat:23.2423,lng:90.4348,spots:[
+ ["হাজী শরীয়তুল্লাহর মাজার","ধর্মীয় ও ঐতিহাসিক গুরুত্বপূর্ণ স্থান।"],
+ ["পদ্মা সেতু","বাংলাদেশের গর্ব, কাছ থেকেই দেখা যায়।"],
+ ["ডামুড্যা ঘাট","পদ্মার তীরে শান্ত ও নির্জন পরিবেশ।"]]},
+
+/* ---- চট্টগ্রাম বিভাগ ---- */
+{id:"chattogram",name:"চট্টগ্রাম",division:"চট্টগ্রাম",lat:22.3569,lng:91.7832,spots:[
+ ["পতেঙ্গা সমুদ্র সৈকত","শহরের কাছে সমুদ্রের ঢেউ উপভোগের সেরা জায়গা।"],
+ ["ফয়েজ লেক","শহরের মাঝে সবুজে ঘেরা সুন্দর হ্রদ।"],
+ ["চট্টগ্রাম চিড়িয়াখানা","পরিবার নিয়ে দিন কাটানোর বিনোদন কেন্দ্র।"],
+ ["জাম্বুরি পার্ক","পাহাড়ের বুক চিরে তৈরি মনোরম পার্ক।"]]},
+{id:"coxsbazar",name:"কক্সবাজার",division:"চট্টগ্রাম",lat:21.4272,lng:92.0058,spots:[
+ ["কক্সবাজার সমুদ্র সৈকত","বিশ্বের দীর্ঘতম অবিচ্ছিন্ন প্রাকৃতিক সমুদ্র সৈকত।"],
+ ["হিমছড়ি","পাহাড় ও সমুদ্রের মিলনস্থল, ঝর্ণার সৌন্দর্য।"],
+ ["ইনানী বিচ","শান্ত ও পরিচ্ছন্ন নির্জন সৈকত।"],
+ ["সেন্ট মার্টিন দ্বীপ","স্বচ্ছ নীল পানির প্রবাল দ্বীপ।"]]},
+{id:"bandarban",name:"বান্দরবান",division:"চট্টগ্রাম",lat:22.1953,lng:92.2184,spots:[
+ ["নীলগিরি","মেঘের উপরে সূর্যোদয় দেখার বিখ্যাত স্থান।"],
+ ["বুদ্ধ ধাতু জাদি","সোনালি বুদ্ধ মূর্তি ও প্যানোরামিক ভিউ।"],
+ ["নাফাখুম জলপ্রপাত","পাহাড়ি ঝিরির মনোমুগ্ধকর জলপ্রপাত।"]]},
+{id:"rangamati",name:"রাঙ্গামাটি",division:"চট্টগ্রাম",lat:22.6533,lng:92.1735,spots:[
+ ["কাপ্তাই লেক","দক্ষিণ-পূর্ব এশিয়ার অন্যতম বৃহৎ কৃত্রিম হ্রদ।"],
+ ["সুখাদুং ঝুলন্ত সেতু","লেকের উপরে ঝুলন্ত সেতুর দুর্দান্ত দৃশ্য।"],
+ ["রাজবন বিহার","বৌদ্ধ ধর্মীয় স্থাপত্য ও শান্ত পরিবেশ।"]]},
+{id:"khagrachhari",name:"খাগড়াছড়ি",division:"চট্টগ্রাম",lat:23.1193,lng:91.9847,spots:[
+ ["আলুটিলা গুহা","পাহাড়ের ভেতরে সুড়ঙ্গ পথের রোমাঞ্চ।"],
+ ["রিসাং ঝর্ণা","পাথরের ফাঁক দিয়ে নামা ছোট ঝর্ণা।"],
+ ["দীঘিনালা","প্রাকৃতিক সৌন্দর্যে ভরপুর পাহাড়ি এলাকা।"]]},
+{id:"feni",name:"ফেনী",division:"চট্টগ্রাম",lat:23.0159,lng:91.3976,spots:[
+ ["মুহুরী প্রজেক্ট","নদীর উপর বাঁধ ও সবুজ পরিবেশ।"],
+ ["ছাগলনাইয়া শাহী ঈদগাহ","ঐতিহাসিক ঈদগাহ ময়দান।"],
+ ["বীজবাগান","ব্রিটিশ আমলের ঐতিহ্যবাহী এলাকা।"]]},
+{id:"noakhali",name:"নোয়াখালী",division:"চট্টগ্রাম",lat:22.8696,lng:91.0995,spots:[
+ ["নিঝুম দ্বীপ","ম্যানগ্রোভ বন ও হরিণের আবাসস্থল।"],
+ ["বজরা শাহী মসজিদ","প্রাচীন স্থাপত্যের সুন্দর মসজিদ।"],
+ ["চরজব্বর","সমুদ্রতীরের নির্জন ও শান্ত চরাঞ্চল।"]]},
+{id:"lakshmipur",name:"লক্ষ্মীপুর",division:"চট্টগ্রাম",lat:22.9447,lng:90.8282,spots:[
+ ["কমলনগর চর","মেঘনা নদীর চরে সবুজের সমারোহ।"],
+ ["দালাল বাজার জমিদার বাড়ি","প্রাচীন জমিদার বাড়ির স্থাপত্য।"],
+ ["মেঘনা নদী","নদীর বুকে নৌকাভ্রমণের অভিজ্ঞতা।"]]},
+{id:"cumilla",name:"কুমিল্লা",division:"চট্টগ্রাম",lat:23.4607,lng:91.1809,spots:[
+ ["ময়নামতি","প্রাচীন প্রত্নতাত্ত্বিক এলাকা ও জাদুঘর।"],
+ ["শালবন বিহার","প্রাচীন বৌদ্ধ বিহারের ধ্বংসাবশেষ।"],
+ ["ধর্মসাগর দীঘি","শহরের মাঝে ঐতিহাসিক বিশাল দীঘি।"]]},
+{id:"brahmanbaria",name:"ব্রাহ্মণবাড়িয়া",division:"চট্টগ্রাম",lat:23.9571,lng:91.1119,spots:[
+ ["বালাগঞ্জ জমিদার বাড়ি","সুন্দর স্থাপত্যের ঐতিহ্যবাহী জমিদার বাড়ি।"],
+ ["তিতাস নদী","নদীর তীরে শান্ত পরিবেশ ও নৌবিহার।"],
+ ["আখাউড়া স্থলবন্দর","ভারত-বাংলাদেশ সীমান্তের গুরুত্বপূর্ণ বন্দর।"]]},
+{id:"chandpur",name:"চাঁদপুর",division:"চট্টগ্রাম",lat:23.2333,lng:90.6712,spots:[
+ ["হাজীগঞ্জ বড় মসজিদ","মোঘল স্থাপত্যের অনন্য মসজিদ।"],
+ ["ডাকাতিয়া নদী","ইলিশ মাছের জন্য বিখ্যাত নদী।"],
+ ["চাঁদপুর ইলিশ ঘাট","সকালে তাজা ইলিশ কেনার অভিজ্ঞতা।"]]},
+
+/* ---- রাজশাহী বিভাগ ---- */
+{id:"rajshahi",name:"রাজশাহী",division:"রাজশাহী",lat:24.3745,lng:88.6042,spots:[
+ ["পদ্মা গার্ডেন","পদ্মা নদীর তীরে সুন্দর পার্ক ও বিনোদন কেন্দ্র।"],
+ ["পুঠিয়া রাজবাড়ী","বিশাল জমিদার প্রাসাদ ও মন্দির সমারোহ।"],
+ ["বাঘা মসজিদ","প্রাচীন স্থাপত্যের অন্যতম সুন্দর মসজিদ।"],
+ ["ভরত খাঁ মাজার","ঐতিহাসিক ধর্মীয় স্থান।"]]},
+{id:"bogura",name:"বগুড়া",division:"রাজশাহী",lat:24.8465,lng:89.3773,spots:[
+ ["মহাস্থানগড়","প্রাচীন বাংলার রাজধানী ও প্রত্নস্থল।"],
+ ["গোকুল মেধ","বৌদ্ধ বিহারের ধ্বংসাবশেষ।"],
+ ["বেহুলা লক্ষ্মীন্দরের বাসরঘর","লোককথার স্মৃতিবিজড়িত স্থান।"]]},
+{id:"pabna",name:"পাবনা",division:"রাজশাহী",lat:24.0064,lng:89.2372,spots:[
+ ["হার্ডিঞ্জ ব্রিজ","যমুনা নদীর উপর ঐতিহাসিক রেল সেতু।"],
+ ["জোড়বাংলা মন্দির","পোড়ামাটির নকশায় সজ্জিত প্রাচীন মন্দির।"],
+ ["চিথলিয়া জমিদার বাড়ি","প্রাচীন জমিদার বাড়ির অবশেষ।"]]},
+{id:"sirajganj",name:"সিরাজগঞ্জ",division:"রাজশাহী",lat:24.4534,lng:89.7007,spots:[
+ ["যমুনা সেতু","বাংলাদেশের দীর্ঘতম সেতু, দেশের গর্ব।"],
+ ["রবীন্দ্র কাচারী বাড়ি","রবীন্দ্রনাথের স্মৃতিবিজড়িত স্থান।"],
+ ["চৌধুরী বাড়ি","ঐতিহ্যবাহী জমিদার বাড়ি।"]]},
+{id:"natore",name:"নাটোর",division:"রাজশাহী",lat:24.4206,lng:89.0000,spots:[
+ ["উত্তরা গণভবন","দিঘাপতিয়া রাজবাড়ি নামে পরিচিত ঐতিহাসিক প্রাসাদ।"],
+ ["চলনবিল","দেশের বৃহত্তম বিল, বর্ষায় সমুদ্রের মতো।"],
+ ["হালসা গাছ","বিশাল প্রাচীন গাছ ও শান্ত পরিবেশ।"]]},
+{id:"naogaon",name:"নওগাঁ",division:"রাজশাহী",lat:24.7936,lng:88.9318,spots:[
+ ["পাহাড়পুর বৌদ্ধ বিহার","ইউনেস্কো বিশ্ব ঐতিহ্যবাহী সোমপুর মহাবিহার।"],
+ ["কুসুম্বা মসজিদ","মোঘল স্থাপত্যের অনন্য নিদর্শন।"],
+ ["বরেন্দ্র গবেষণা জাদুঘর","প্রাচীন বরেন্দ্র সভ্যতার সংগ্রহশালা।"]]},
+{id:"chapainawabganj",name:"চাঁপাইনবাবগঞ্জ",division:"রাজশাহী",lat:24.5965,lng:88.2775,spots:[
+ ["ছোট সোনা মসজিদ","সোনালি গম্বুজের অপূর্ব মসজিদ।"],
+ ["বড় সোনা মসজিদ","প্রাচীন স্থাপত্যের আরেক নিদর্শন।"],
+ ["শিবগঞ্জ","আমের বাগান ও ঐতিহাসিক এলাকা।"]]},
+{id:"joypurhat",name:"জয়পুরহাট",division:"রাজশাহী",lat:25.0947,lng:89.0227,spots:[
+ ["জয়পুরহাট জমিদার বাড়ি","ঐতিহ্যবাহী স্থাপত্য।"],
+ ["নন্দাইল দীঘি","প্রাচীন বিশাল জলাশয়।"],
+ ["আক্কেলপুর","সবুজে ঘেরা শান্ত গ্রামীণ পরিবেশ।"]]},
+
+/* ---- খুলনা বিভাগ ---- */
+{id:"khulna",name:"খুলনা",division:"খুলনা",lat:22.8456,lng:89.5403,spots:[
+ ["সুন্দরবন","বিশ্বের বৃহত্তম ম্যানগ্রোভ বন ও রয়েল বেঙ্গল টাইগারের আবাস।"],
+ ["রূপসা সেতু","নদীর উপর সুন্দর সেতু ও সন্ধ্যার দৃশ্য।"],
+ ["ভৈরব নদীর তীর","শান্ত নদীতীর ও নৌকাভ্রমণ।"]]},
+{id:"bagerhat",name:"বাগেরহাট",division:"খুলনা",lat:22.6516,lng:89.7859,spots:[
+ ["ষাট গম্বুজ মসজিদ","ইউনেস্কো বিশ্ব ঐতিহ্য, খান জাহান আলীর কীর্তি।"],
+ ["খান জাহান আলীর মাজার","ঐতিহাসিক ও ধর্মীয় গুরুত্বপূর্ণ স্থান।"],
+ ["কোদলা মঠ","প্রাচীন স্থাপত্যের ধ্বংসাবশেষ।"]]},
+{id:"satkhira",name:"সাতক্ষীরা",division:"খুলনা",lat:22.7185,lng:89.0705,spots:[
+ ["সুন্দরবন (শ্যামনগর)","ম্যানগ্রোভ বনের পশ্চিম অংশ।"],
+ ["মান্দারবাড়িয়া সমুদ্র সৈকত","নির্জন ও শান্ত সমুদ্রতীর।"],
+ ["বনবিবি মাজার","ধর্মীয় ও ঐতিহাসিক স্থান।"]]},
+{id:"jashore",name:"যশোর",division:"খুলনা",lat:23.1664,lng:89.2081,spots:[
+ ["সাগরদাঁড়ি মধুপল্লী","মাইকেল মধুসূদন দত্তের জন্মস্থান ও কপোতাক্ষ নদ।"],
+ ["ইমামবাড়া","ঐতিহাসিক ধর্মীয় স্থাপত্য।"],
+ ["যশোর বিমানবন্দর এলাকা","দেশের গুরুত্বপূর্ণ বিমানবন্দর।"]]},
+{id:"jhenaidah",name:"ঝিনাইদহ",division:"খুলনা",lat:23.5448,lng:89.1539,spots:[
+ ["নলডাঙ্গা রাজবাড়ি","প্রাচীন জমিদার বাড়ির স্থাপত্য।"],
+ ["পায়রা চত্বর","শহরের কেন্দ্রীয় সৌন্দর্যবর্ধন।"],
+ ["মুক্তিযুদ্ধের স্মৃতিস্তম্ভ","১৯৭১-এর স্মৃতিবাহক স্থান।"]]},
+{id:"magura",name:"মাগুরা",division:"খুলনা",lat:23.4855,lng:89.4198,spots:[
+ ["গড়াই সেতু","নদীর উপর সুন্দর সেতু।"],
+ ["সীতারাম রাজার বাড়ি","ঐতিহাসিক জমিদার বাড়ি।"],
+ ["ঘোড়াদহ","গ্রামীণ সৌন্দর্যে ভরপুর এলাকা।"]]},
+{id:"narail",name:"নড়াইল",division:"খুলনা",lat:23.1725,lng:89.5127,spots:[
+ ["এস এম সুলতান স্মৃতি জাদুঘর","বিখ্যাত চিত্রশিল্পীর স্মৃতিবিজড়িত বাড়ি।"],
+ ["চিত্রা নদী","নদীর তীরে শান্ত পরিবেশ।"],
+ ["নড়াইল বিল","বর্ষায় বিশাল জলরাশির সৌন্দর্য।"]]},
+{id:"kushtia",name:"কুষ্টিয়া",division:"খুলনা",lat:23.9013,lng:89.1206,spots:[
+ ["লালন শাহের মাজার","বাউল সম্রাট লালনের আখড়া ও মাজার।"],
+ ["শিলাইদহ রবীন্দ্র কুঠিবাড়ি","রবীন্দ্রনাথের কুঠিবাড়ি ও স্মৃতিবিজড়িত স্থান।"],
+ ["মীর মশাররফ হোসেনের বাড়ি","বিখ্যাত সাহিত্যিকের জন্মস্থান।"]]},
+{id:"chuadanga",name:"চুয়াডাঙ্গা",division:"খুলনা",lat:23.6402,lng:88.8410,spots:[
+ ["মুক্তিযুদ্ধ স্মৃতিস্তম্ভ","১৯৭১-এর গৌরবময় স্মৃতি।"],
+ ["কেরু অ্যান্ড কোম্পানি","দেশের প্রথম শিল্প প্রতিষ্ঠানগুলোর একটি।"],
+ ["মাথাভাঙ্গা নদী","নদীতীরের শান্ত পরিবেশ।"]]},
+{id:"meherpur",name:"মেহেরপুর",division:"খুলনা",lat:23.7622,lng:88.6318,spots:[
+ ["মুজিবনগর স্মৃতিসৌধ","মুক্তিযুদ্ধের প্রথম সরকার গঠনের স্মৃতিস্থান।"],
+ ["আমঝুপি নীলকুঠি","ব্রিটিশ আমলের নীল চাষের স্মৃতি।"],
+ ["ভৈরব নদী","নদীর তীরে মনোরম পরিবেশ।"]]},
+
+/* ---- বরিশাল বিভাগ ---- */
+{id:"barishal",name:"বরিশাল",division:"বরিশাল",lat:22.7010,lng:90.3535,spots:[
+ ["গুঠিয়া মসজিদ","বরিশালের বিখ্যাত প্রাচীন মসজিদ।"],
+ ["বেলুয়া লেক","শহরের মাঝে সুন্দর হ্রদ ও পার্ক।"],
+ ["দুর্গাসাগর দীঘি","প্রাচীন বিশাল দীঘি ও ঐতিহাসিক স্থান।"],
+ ["কীর্তনখোলা নদী","নদীভ্রমণ ও সন্ধ্যার দৃশ্য।"]]},
+{id:"patuakhali",name:"পটুয়াখালী",division:"বরিশাল",lat:22.3596,lng:90.3298,spots:[
+ ["কুয়াকাটা সমুদ্র সৈকত","যেখান থেকে সূর্যোদয় ও সূর্যাস্ত দুটোই দেখা যায়।"],
+ ["ফাতরার বন","সমুদ্রতীরের ছোট ম্যানগ্রোভ বন।"],
+ ["কলাপাড়া","সুন্দরবনের কাছাকাছি শান্ত এলাকা।"]]},
+{id:"bhola",name:"ভোলা",division:"বরিশাল",lat:22.6859,lng:90.6482,spots:[
+ ["চর কুকরি-মুকরি","সমুদ্রের বুকে নির্জন দ্বীপ।"],
+ ["নিঝুম দ্বীপ","হরিণ ও ম্যানগ্রোভের আবাস।"],
+ ["মেঘনা নদী","নদীর বুকে লঞ্চ ভ্রমণের অভিজ্ঞতা।"]]},
+{id:"pirojpur",name:"পিরোজপুর",division:"বরিশাল",lat:22.5841,lng:89.9720,spots:[
+ ["স্বরূপকাঠি","নদী ও খালের শহর, নৌকাভ্রমণের স্বর্গ।"],
+ ["মঠবাড়িয়া","গ্রামীণ সৌন্দর্যে ঘেরা এলাকা।"],
+ ["বলেশ্বর নদী","নদীর তীরে শান্ত পরিবেশ।"]]},
+{id:"barguna",name:"বরগুনা",division:"বরিশাল",lat:22.1596,lng:90.1265,spots:[
+ ["হরিণঘাটা","নদী ও বনের মিলনস্থল।"],
+ ["লালদিয়া বন","সমুদ্রতীরের সুন্দর বনাঞ্চল।"],
+ ["পার্কির বিল","বর্ষায় বিশাল জলরাশি।"]]},
+{id:"jhalokati",name:"ঝালকাঠি",division:"বরিশাল",lat:22.6406,lng:90.1987,spots:[
+ ["সুগন্ধা নদী","নদীর তীরে মনোরম পরিবেশ।"],
+ ["গাবখান চ্যানেল","নৌপথের গুরুত্বপূর্ণ চ্যানেল।"],
+ ["কাঁঠালিয়া","সবুজে ঘেরা গ্রামীণ এলাকা।"]]},
+
+/* ---- সিলেট বিভাগ ---- */
+{id:"sylhet",name:"সিলেট",division:"সিলেট",lat:24.8949,lng:91.8687,spots:[
+ ["রাতারগুল সোয়াম্প ফরেস্ট","দেশের একমাত্র মিঠাপানির জলাবন।"],
+ ["জাফলং","পাহাড়-নদী-পাথরের অপূর্ব মিলনস্থল।"],
+ ["মাধবকুণ্ড জলপ্রপাত","দেশের অন্যতম বড় ও সুন্দর জলপ্রপাত।"],
+ ["হযরত শাহজালালের মাজার","ধর্মীয় ও ঐতিহাসিক গুরুত্বপূর্ণ স্থান।"]]},
+{id:"moulvibazar",name:"মৌলভীবাজার",division:"সিলেট",lat:24.4829,lng:91.7774,spots:[
+ ["শ্রীমঙ্গল চা বাগান","সবুজ চায়ের বাগানে ঘেরা পাহাড়ি শহর।"],
+ ["লাউয়াছড়া জাতীয় উদ্যান","দেশের শেষ রক্ষিত চিরসবুজ বন।"],
+ ["মাধবপুর লেক","শান্ত ও সুন্দর কৃত্রিম হ্রদ।"]]},
+{id:"habiganj",name:"হবিগঞ্জ",division:"সিলেট",lat:24.3745,lng:91.4155,spots:[
+ ["সাতছড়ি জাতীয় উদ্যান","জীববৈচিত্র্যে ভরপুর সংরক্ষিত বন।"],
+ ["বানিয়াচং রাজবাড়ি","প্রাচীন জমিদার বাড়ির ধ্বংসাবশেষ।"],
+ ["রেমা-কালেঙ্গা বন্যপ্রাণী অভয়ারণ্য","বন্যপ্রাণীর নিরাপদ আশ্রয়।"]]},
+{id:"sunamganj",name:"সুনামগঞ্জ",division:"সিলেট",lat:25.0658,lng:91.3950,spots:[
+ ["টাঙ্গুয়ার হাওর","ইউনেস্কো রামসার সাইট, শীতে পাখির স্বর্গ।"],
+ ["পাথরচাপড়া","পাহাড়ি ঝর্ণা ও পাথরের সৌন্দর্য।"],
+ ["নীলাদ্রি লেক","টিলার উপর নির্মিত সুন্দর লেক রিসোর্ট।"]]},
+
+/* ---- রংপুর বিভাগ ---- */
+{id:"rangpur",name:"রংপুর",division:"রংপুর",lat:25.7439,lng:89.2752,spots:[
+ ["তাজহাট রাজবাড়ি","সুন্দর স্থাপত্যের ঐতিহাসিক রাজবাড়ি।"],
+ ["রংপুর চিড়িয়াখানা","উত্তরবঙ্গের বিনোদন কেন্দ্র।"],
+ ["কারমাইকেল কলেজ","ঐতিহাসিক শিক্ষাপ্রতিষ্ঠান ও সুন্দর ক্যাম্পাস।"]]},
+{id:"dinajpur",name:"দিনাজপুর",division:"রংপুর",lat:25.6217,lng:88.6354,spots:[
+ ["কান্তজীর মন্দির","পোড়ামাটির নকশায় সজ্জিত বিখ্যাত মন্দির।"],
+ ["রামসাগর দীঘি","প্রাচীন বিশাল দীঘি ও শান্ত পরিবেশ।"],
+ ["নবাবগঞ্জ","ঐতিহাসিক এলাকা ও প্রাকৃতিক সৌন্দর্য।"]]},
+{id:"gaibandha",name:"গাইবান্ধা",division:"রংপুর",lat:25.3288,lng:89.5281,spots:[
+ ["ফুলছড়ি ঘাট","ব্রহ্মপুত্র নদীর গুরুত্বপূর্ণ ঘাট।"],
+ ["বাদিয়াখালী","নদীভাঙন ও চরের মনোরম দৃশ্য।"],
+ ["ঘাঘট নদী","নদীর তীরে শান্ত পরিবেশ।"]]},
+{id:"kurigram",name:"কুড়িগ্রাম",division:"রংপুর",lat:25.8072,lng:89.6295,spots:[
+ ["চিলমারী ঘাট","ব্রহ্মপুত্র নদীর ব্যস্ত নৌবন্দর।"],
+ ["ধরলা সেতু","নদীর উপর সুন্দর সেতু।"],
+ ["ব্রহ্মপুত্র নদ","বালিয়ার চর ও নদীর বিশালতা।"]]},
+{id:"lalmonirhat",name:"লালমনিরহাট",division:"রংপুর",lat:25.9923,lng:89.2847,spots:[
+ ["তিস্তা ব্যারেজ","দেশের বৃহত্তম সেচ প্রকল্প ও সুন্দর দৃশ্য।"],
+ ["তিনবিঘা করিডোর","ভারত-বাংলাদেশ সীমান্তের ঐতিহাসিক স্থান।"],
+ ["কালজানি নদী","শান্ত নদীতীর ও সবুজ প্রকৃতি।"]]},
+{id:"nilphamari",name:"নীলফামারী",division:"রংপুর",lat:25.9317,lng:88.8560,spots:[
+ ["নীলসাগর দীঘি","ঐতিহাসিক বিশাল দীঘি।"],
+ ["সৈয়দপুর চার্চ","ব্রিটিশ আমলের সুন্দর গির্জা।"],
+ ["তিস্তা নদীর তীর","নদীর তীরে শান্ত পরিবেশ।"]]},
+{id:"panchagarh",name:"পঞ্চগড়",division:"রংপুর",lat:26.3411,lng:88.5541,spots:[
+ ["বাংলাবান্ধা স্থলবন্দর","দেশের উত্তরের প্রবেশদ্বার।"],
+ ["তেঁতুলিয়া ডাকবাংলো","হিমালয়ের দৃশ্য দেখার সেরা জায়গা।"],
+ ["করতোয়া নদী","নদীর তীরে মনোরম পরিবেশ।"]]},
+{id:"thakurgaon",name:"ঠাকুরগাঁও",division:"রংপুর",lat:26.0337,lng:88.4616,spots:[
+ ["ঠাকুরগাঁও রাজবাড়ি","প্রাচীন জমিদার বাড়ির স্থাপত্য।"],
+ ["টাঙ্গন নদী","নদীর তীরে সবুজ পরিবেশ।"],
+ ["বালিয়াডাঙ্গী","গ্রামীণ সৌন্দর্যে ঘেরা এলাকা।"]]},
+
+/* ---- ময়মনসিংহ বিভাগ ---- */
+{id:"mymensingh",name:"ময়মনসিংহ",division:"ময়মনসিংহ",lat:24.7471,lng:90.4203,spots:[
+ ["শশী লজ","ব্রহ্মপুত্র নদীর তীরে ঐতিহাসিক প্রাসাদ ও জাদুঘর।"],
+ ["ব্রহ্মপুত্র নদ","নদীর তীরে হাঁটা ও নৌকাভ্রমণ।"],
+ ["ময়মনসিংহ জাদুঘর","অঞ্চলের ঐতিহ্য ও সংস্কৃতির সংগ্রহশালা।"],
+ ["গারো পাহাড়","সবুজ পাহাড় ও আদিবাসী সংস্কৃতির সাক্ষাৎ।"]]},
+{id:"jamalpur",name:"জামালপুর",division:"ময়মনসিংহ",lat:24.9375,lng:89.9372,spots:[
+ ["ব্রহ্মপুত্র নদ","নদীর বুকে নৌকাভ্রমণের অভিজ্ঞতা।"],
+ ["দয়াময়ী মন্দির","ঐতিহাসিক ধর্মীয় স্থান।"],
+ ["জামালপুর চিনিকল","দেশের অন্যতম পুরনো চিনিকল এলাকা।"]]},
+{id:"netrokona",name:"নেত্রকোণা",division:"ময়মনসিংহ",lat:24.8103,lng:90.7279,spots:[
+ ["বিজয়পুর পাহাড়","লাল মাটির পাহাড় ও পাথরের খনি।"],
+ ["সোমেশ্বরী নদী","পরিষ্কার পানির নদী ও পাথুরে তলদেশ।"],
+ ["রানীখং মিশন","পাহাড়ি এলাকার শান্ত মিশন কেন্দ্র।"]]},
+{id:"sherpur",name:"শেরপুর",division:"ময়মনসিংহ",lat:25.0205,lng:90.0153,spots:[
+ ["মধুটিলা ইকোপার্ক","গারো পাহাড়ের পাদদেশে সবুজ পার্ক।"],
+ ["গজনী অবকাশ কেন্দ্র","বনভোজন ও পিকনিকের জনপ্রিয় স্থান।"],
+ ["লাউচাপড়া","পাহাড়ি ঝর্ণা ও নির্জন পরিবেশ।"]]}
+];
+
+const DIVISIONS = ["ঢাকা","চট্টগ্রাম","রাজশাহী","খুলনা","বরিশাল","সিলেট","রংপুর","ময়মনসিংহ"];
+const STORAGE_KEY = "bd_tourist_visited_home_v2";
+
+const BN = ["০","১","২","৩","৪","৫","৬","৭","৮","৯"];
+const bn = n => String(n).replace(/\d/g, d => BN[+d]);
+
+function getVisited(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? new Set(JSON.parse(raw)) : new Set();
+  }catch(e){ return new Set(); }
+}
+function saveVisited(set){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify([...set])); }catch(e){}
+}
+function toggleVisited(id){
+  const v = getVisited();
+  if (v.has(id)) v.delete(id); else v.add(id);
+  saveVisited(v);
+  return v;
+}
+const getDistrict = id => DISTRICTS.find(d => d.id === id);
+
+/* ============================================================
+   ম্যাপ — OpenStreetMap (100% ফ্রি, কোনো API key নেই)
+   ============================================================ */
+let map, markers = {};
+let visited = getVisited();
+let activeId = null;
+
+function initMap(){
+  map = L.map('map', {
+    zoomControl: false,
+    scrollWheelZoom: true,
+    minZoom: 6,
+    maxZoom: 12,
+    maxBounds: [[19.5, 86.5], [27.5, 94.0]],
+    maxBoundsViscosity: 0.7
+  }).setView([23.7, 90.35], 7);
+
+  /* ===== ফ্রি টাইল — OpenStreetMap ===== */
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors'
+  }).addTo(map);
+
+  /* জুম কন্ট্রোল ডান-নিচে */
+  L.control.zoom({ position: 'bottomright' }).addTo(map);
+
+  /* জেলা মার্কার */
+  DISTRICTS.forEach(d => {
+    const m = L.circleMarker([d.lat, d.lng], {
+      radius: 9,
+      color: "#ffffff",
+      weight: 2.5,
+      fillColor: "#b9c3bd",
+      fillOpacity: 1,
+      className: "district-marker"
+    }).addTo(map);
+
+    m.bindTooltip(d.name, {
+      direction: "top",
+      offset: [0, -8],
+      className: "district-tip"
+    });
+
+    m.on('click', () => openPopup(d, m));
+    m.on('mouseover', function(){ this.setRadius(12); });
+    m.on('mouseout', function(){
+      this.setRadius(visited.has(d.id) ? 10 : 9);
+    });
+
+    markers[d.id] = m;
+  });
+
+  map.fitBounds([[20.4, 87.9], [26.7, 92.8]]);
+  refreshMarkers();
+  updateStats();
+}
+
+function refreshMarkers(){
+  DISTRICTS.forEach(d => {
+    const m = markers[d.id];
+    if (!m) return;
+    if (visited.has(d.id)){
+      m.setStyle({ fillColor: "#006A4E", color: "#fff", weight: 3 });
+      m.setRadius(10);
+      m.bindTooltip(d.name + " ✓", {
+        direction: "top", offset: [0,-8], className: "district-tip visited"
+      });
+    } else {
+      m.setStyle({ fillColor: "#b9c3bd", color: "#fff", weight: 2.5 });
+      m.setRadius(9);
+      m.bindTooltip(d.name, {
+        direction: "top", offset: [0,-8], className: "district-tip"
+      });
+    }
+  });
+}
+
+function openPopup(d, m){
+  const isV = visited.has(d.id);
+  const html = `
+    <div class="popup-head">
+      <h3>${d.name}</h3>
+      <span>${d.division} বিভাগ • ${bn(d.spots.length)}টি দর্শনীয় স্থান</span>
+    </div>
+    <div class="popup-body">
+      <p>${d.spots[0][0]}${d.spots[1] ? ' • ' + d.spots[1][0] : ''}${d.spots[2] ? ' সহ আরও...' : ''}</p>
+      <div class="popup-actions">
+        <button class="popup-btn btn-detail" data-action="detail">📖 বিস্তারিত</button>
+        <button class="popup-btn btn-mark ${isV?'active':''}" data-action="mark">
+          ${isV ? '✓ ভ্রমণ করেছি' : '○ চিহ্নিত করুন'}
+        </button>
+      </div>
+    </div>
+  `;
+
+  L.popup({
+    maxWidth: 280,
+    minWidth: 260,
+    closeButton: true,
+    offset: [0, -6],
+    autoPan: true,
+    autoPanPadding: [40, 100]
+  }).setLatLng([d.lat, d.lng]).setContent(html).openOn(map);
+
+  setTimeout(() => {
+    const popupEl = document.querySelector('.leaflet-popup-content');
+    if (!popupEl) return;
+    popupEl.querySelectorAll('[data-action]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (btn.dataset.action === 'mark'){
+          toggleVisited(d.id);
+          visited = getVisited();
+          refreshMarkers();
+          updateStats();
+          renderPanelList();
+          map.closePopup();
+          openPopup(d, m);
+          showToast(visited.has(d.id)
+            ? `✓ ${d.name} চিহ্নিত হয়েছে`
+            : `○ ${d.name} থেকে মুছে ফেলা হয়েছে`,
+            !visited.has(d.id));
+        } else {
+          openModal(d.id);
+          map.closePopup();
         }
+      });
+    });
+  }, 60);
+}
+
+/* ============================================================
+   স্ট্যাটস আপডেট
+   ============================================================ */
+function updateStats(){
+  const total = DISTRICTS.length;
+  const count = visited.size;
+  const pct = Math.round((count / total) * 100);
+
+  document.getElementById('navVisited').textContent = bn(count);
+  document.getElementById('navPct').textContent = bn(pct) + '%';
+
+  document.getElementById('progressPct').textContent = bn(pct) + '%';
+  document.getElementById('progressRing').style.setProperty('--p', pct);
+  document.getElementById('progressVisited').textContent = bn(count);
+
+  document.getElementById('panelPct').textContent = bn(pct) + '%';
+  document.getElementById('panelRing').style.setProperty('--p', pct);
+  document.getElementById('panelVisited').textContent = bn(count);
+  document.getElementById('panelRemain').textContent = bn(total - count);
+}
+
+/* ============================================================
+   সাইড প্যানেল
+   ============================================================ */
+const panel = document.getElementById('panel');
+const panelOverlay = document.getElementById('panelOverlay');
+let currentDiv = 'সব';
+let searchQuery = '';
+
+function openPanel(){
+  panel.classList.add('open');
+  panelOverlay.classList.add('open');
+}
+function closePanel(){
+  panel.classList.remove('open');
+  panelOverlay.classList.remove('open');
+}
+
+document.getElementById('closePanel').addEventListener('click', closePanel);
+panelOverlay.addEventListener('click', closePanel);
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape'){
+    closePanel();
+    closeModal();
+  }
+});
+
+/* ট্যাব */
+function renderTabs(){
+  const el = document.getElementById('panelTabs');
+  el.innerHTML = ['সব', ...DIVISIONS].map(d =>
+    `<button class="tab ${d===currentDiv?'active':''}" data-div="${d}">${d}</button>`
+  ).join('');
+  el.querySelectorAll('.tab').forEach(b => {
+    b.addEventListener('click', () => {
+      currentDiv = b.dataset.div;
+      renderTabs();
+      renderPanelList();
+    });
+  });
+}
+
+/* লিস্ট */
+function renderPanelList(){
+  const list = document.getElementById('panelList');
+  const q = searchQuery.trim().toLowerCase();
+
+  const filtered = DISTRICTS.filter(d => {
+    if (currentDiv !== 'সব' && d.division !== currentDiv) return false;
+    if (!q) return true;
+    return d.name.toLowerCase().includes(q)
+      || d.division.toLowerCase().includes(q)
+      || d.spots.some(s => s[0].toLowerCase().includes(q) || s[1].toLowerCase().includes(q));
+  });
+
+  if (!filtered.length){
+    list.innerHTML = `
+      <div class="empty-state">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="M20 20l-3.5-3.5"></path>
+        </svg>
+        <p>কোনো ফলাফল পাওয়া যায়নি</p>
+      </div>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map(d => {
+    const isV = visited.has(d.id);
+    return `
+      <div class="district-item ${isV?'visited':''}" data-id="${d.id}">
+        <div class="di-tick">${isV?'✓':'○'}</div>
+        <div class="di-body">
+          <div class="di-name">${d.name} <span class="di-div">${d.division}</span></div>
+          <div class="di-spot">${d.spots[0][0]}${d.spots[1] ? ' • '+d.spots[1][0] : ''}</div>
+        </div>
+        <div class="di-arrow">›</div>
+      </div>`;
+  }).join('');
+
+  list.querySelectorAll('.district-item').forEach(el => {
+    el.addEventListener('click', () => {
+      const d = getDistrict(el.dataset.id);
+      if (!d) return;
+      closePanel();
+      map.flyTo([d.lat, d.lng], 9, { duration: 0.8 });
+      setTimeout(() => openPopup(d, markers[d.id]), 900);
+    });
+  });
+}
+
+/* ============================================================
+   সার্চ
+   ============================================================ */
+const searchInput = document.getElementById('searchInput');
+const clearBtn = document.getElementById('clearBtn');
+
+searchInput.addEventListener('input', e => {
+  searchQuery = e.target.value;
+  clearBtn.classList.toggle('show', searchQuery.length > 0);
+  if (currentDiv === 'সব' && !searchQuery){
+    // if empty, do nothing
+  }
+  if (!panel.classList.contains('open') && searchQuery.length > 0){
+    openPanel();
+  }
+  renderPanelList();
+});
+
+searchInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter'){
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return;
+    const found = DISTRICTS.find(x =>
+      x.name.toLowerCase().includes(q) ||
+      x.division.toLowerCase().includes(q) ||
+      x.spots.some(s => s[0].toLowerCase().includes(q))
+    );
+    if (found){
+      closePanel();
+      map.flyTo([found.lat, found.lng], 9, { duration: 0.9 });
+      setTimeout(() => openPopup(found, markers[found.id]), 950);
+      hideHint();
+    }
+  }
+});
+
+clearBtn.addEventListener('click', () => {
+  searchInput.value = '';
+  searchQuery = '';
+  clearBtn.classList.remove('show');
+  renderPanelList();
+  searchInput.focus();
+});
+
+/* ============================================================
+   মোডাল
+   ============================================================ */
+const modalOverlay = document.getElementById('modalOverlay');
+
+function openModal(id){
+  const d = getDistrict(id);
+  if (!d) return;
+  activeId = id;
+
+  document.getElementById('modalTitle').textContent = d.name + ' জেলা';
+  document.getElementById('modalSub').textContent =
+    d.division + ' বিভাগ • ' + bn(d.spots.length) + 'টি দর্শনীয় স্থান';
+
+  document.getElementById('modalBody').innerHTML = d.spots.map((s,i) => `
+    <div class="spot">
+      <div class="spot-num">${bn(i+1)}</div>
+      <div>
+        <h4>${s[0]}</h4>
+        <p>${s[1]}</p>
+      </div>
+    </div>
+  `).join('');
+
+  updateVisitBtn();
+  modalOverlay.classList.add('open');
+}
+
+function updateVisitBtn(){
+  const btn = document.getElementById('visitBtn');
+  if (visited.has(activeId)){
+    btn.textContent = '✓ ভ্রমণ করেছি (মুছতে ক্লিক করুন)';
+    btn.classList.add('active');
+  } else {
+    btn.textContent = '○ ভ্রমণ করেছি হিসেবে চিহ্নিত করুন';
+    btn.classList.remove('active');
+  }
+}
+
+function closeModal(){
+  modalOverlay.classList.remove('open');
+  activeId = null;
+}
+
+document.getElementById('modalClose').addEventListener('click', closeModal);
+modalOverlay.addEventListener('click', e => {
+  if (e.target === modalOverlay) closeModal();
+});
+
+document.getElementById('visitBtn').addEventListener('click', () => {
+  if (!activeId) return;
+  const d = getDistrict(activeId);
+  const wasV = visited.has(activeId);
+  toggleVisited(activeId);
+  visited = getVisited();
+  updateVisitBtn();
+  updateStats();
+  refreshMarkers();
+  renderPanelList();
+  showToast(wasV
+    ? `○ ${d.name} থেকে মুছে ফেলা হয়েছে`
+    : `✓ ${d.name} ভ্রমণ তালিকায় যোগ হয়েছে`,
+    wasV);
+});
+
+/* ============================================================
+   টোস্ট
+   ============================================================ */
+let toastTimer;
+function showToast(msg, red=false){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.toggle('red', red);
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+/* ============================================================
+   হিন্ট হাইড
+   ============================================================ */
+function hideHint(){
+  const h = document.getElementById('mapHint');
+  if (h) h.classList.add('hide');
+}
+document.getElementById('map').addEventListener('click', hideHint, { once: true });
+
+/* ============================================================
+   হোম ভিউ
+   ============================================================ */
+function flyHome(){
+  map.flyTo([23.7, 90.35], 7, { duration: 1 });
+  map.closePopup();
+  closePanel();
+}
+window.flyHome = flyHome;
+
+/* ============================================================
+   ইনিশিয়ালাইজ
+   ============================================================ */
+(function init(){
+  initMap();
+  renderTabs();
+  renderPanelList();
+  updateStats();
+})();
+</script>
 
-        const apiUrls = {
-            fifa: "https://iamshajon.com/playlist/fifa.json",
-            sports: "https://iamshajon.com/playlist/sports.json",
-            bangla: "https://iamshajon.com/playlist/bangla.json",
-            channels: "https://iamshajon.com/playlist/channels.json"
-        };
-
-        const FALLBACK_LOGO = "https://upload.wikimedia.org/wikipedia/en/thumb/1/17/2026_FIFA_World_Cup_emblem.svg/250px-2026_FIFA_World_Cup_emblem.svg.png";
-        const MAX_AUTO_ATTEMPTS = 6;     
-        const MAX_MIRROR_ATTEMPTS = 8;   
-        const PLAY_TIMEOUT_MS = 14000;   
-        const MOBILE_BREAKPOINT = 992;
-
-        let database = { 
-            fifa: [], 
-            sports: [], 
-            bangla: [], 
-            channels: [],
-            newlinks: [
-                { name: "TSN [HD]", url: "https://embed.st/embed/admin/ppv-england-vs-argentina/1", type: "iframe", logo: "", group: "Sports Embed" },
-                { name: "T Sports Server 1", url: "https://bdix.my.id/onair/e.php?channel=tsports", type: "iframe", logo: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSzV2mfuaWiI0HdxWZlS5_Q4i7ZOfZnpoy3Gw&s", group: "Sports Embed" },
-                { name: "T Sports Server 2", url: "https://bdix.my.id/onair/e.php?channel=tsports2", type: "iframe", logo: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSzV2mfuaWiI0HdxWZlS5_Q4i7ZOfZnpoy3Gw&s", group: "Sports Embed" },
-                { name: "CAZETV 1080p", url: "https://dfr80qz435crc.cloudfront.net/MNOP/Amagi/Caze/Caze_TV_BR/1080p-vtt/index.m3u8", type: "hls", logo: "", group: "Sports" },
-                { name: "CAZETV 720p", url: "https://dfr80qz435crc.cloudfront.net/MNOP/Amagi/Caze/Caze_TV_BR/720p-vtt/index.m3u8", type: "hls", logo: "", group: "Sports" },
-                { name: "Tsports (World Cup)", url: "https://flussonic.deltainfonet.com/01_Tsports_HD/tracks-v1a1/mono.m3u8", type: "hls", logo: "", group: "Sports" },
-                { name: "BEIN 1", url: "https://1nyaler.streamhostingcdn.top/stream/23/index.m3u8", type: "hls", logo: "", group: "Sports" },
-                { name: "TOFFEE", url: "https://ezlivetv-proxy.martvila-com.workers.dev/ch2.m3u8", type: "hls", logo: "", group: "Sports" },
-                { name: "BIOSCOPE+ 2", url: "https://nhnsteambox26.lovable.app/api/public/stream?url=https%3A%2F%2Ffifa.droxilen.workers.dev%2Fstream%3Fch%3D1", type: "hls", logo: "", group: "Sports" },
-                { name: "T Sports HLS", url: "https://103.59.176.72:8083/live1/tracks-v1a1/mono.m3u8?token=123", type: "hls", logo: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSzV2mfuaWiI0HdxWZlS5_Q4i7ZOfZnpoy3Gw&s", group: "Sports" },
-                { name: "Somoy TV", url: "https://live.thebosstv.com:30443/dwlive/Somoy-TV/chunks.m3u8", type: "hls", logo: "https://media-stg.assettype.com/bdnews-english/import/english/imgAll/2024August/somoy-tv-logo-1723310567.jpg", group: "News" },
-                { name: "NTV", url: "https://owrcovcrpy.gpcdn.net/bpk-tv/1716/output/index.m3u8", type: "hls", logo: "", group: "News" },
-                { name: "Channel 1", url: "https://owrcovcrpy.gpcdn.net/bpk-tv/1702/output/index.m3u8", type: "hls", logo: "", group: "News" },
-                { name: "Jamuna TV", url: "https://owrcovcrpy.gpcdn.net/bpk-tv/1701/output/index.m3u8", type: "hls", logo: "", group: "News" },
-                { name: "Sangsad TV", url: "https://owrcovcrpy.gpcdn.net/bpk-tv/1709/output/index.m3u8", type: "hls", logo: "", group: "News" },
-                { name: "Channel 24", url: "https://owrcovcrpy.gpcdn.net/bpk-tv/1703/output/index.m3u8", type: "hls", logo: "", group: "News" },
-                { name: "News 24", url: "https://owrcovcrpy.gpcdn.net/bpk-tv/1708/output/index.m3u8", type: "hls", logo: "", group: "News" },
-                { name: "Star News", url: "https://owrcovcrpy.gpcdn.net/bpk-tv/1710/output/index.m3u8", type: "hls", logo: "", group: "News" },
-                { name: "Ekattor TV", url: "https://owrcovcrpy.gpcdn.net/bpk-tv/1705/output/index.m3u8", type: "hls", logo: "", group: "News" },
-                { name: "DBC News", url: "https://owrcovcrpy.gpcdn.net/bpk-tv/1728/output/index.m3u8", type: "hls", logo: "", group: "News" },
-                { name: "Deepto Tv", url: "https://owrcovcrpy.gpcdn.net/bpk-tv/1711/output/index.m3u8", type: "hls", logo: "", group: "Entertainment" },
-                { name: "G-Series", url: "https://vods2.aynaott.com/gseriesDrama/tracks-v1a1/mono.ts.m3u8", type: "hls", logo: "", group: "Entertainment" },
-                { name: "Discovery HD", url: "https://ottbanglaplatform.com/tv/toffee/live.php?id=discovery_hd&e=.m3u8", type: "hls", logo: "", group: "Entertainment" }
-            ] 
-        };
-        
-        const video = document.getElementById('player');
-        const iframePlayer = document.getElementById('iframe-player');
-        const plyrWrapper = document.getElementById('plyr-wrapper');
-        const loader = document.getElementById('playerLoader');
-        const unmuteBtn = document.getElementById('unmuteBtn');
-        const reloadBtn = document.getElementById('reloadBtn');
-        let hls = null;
-        let dashPlayer = null;
-        let savedCurrentChannelData = null;
-        let activeCountryFilter = null; 
-
-        const plyr = new Plyr(video, { 
-            autoplay: true, 
-            clickToPlay: true,
-            controls: ['play-large', 'play', 'progress', 'current-time', 'mute', 'volume', 'pip', 'fullscreen']
-        });
-
-        plyr.on('ready', () => {
-            const plyrContainer = document.querySelector('.plyr');
-            if (plyrContainer && !document.querySelector('.text-watermark')) {
-                const watermark = document.createElement('div');
-                watermark.className = 'text-watermark';
-                watermark.innerHTML = 'ZION <span>SPORTS</span>';
-                plyrContainer.appendChild(watermark);
-            }
-        });
-
-        function showLoader() { loader.classList.remove('hidden'); }
-        function hideLoader() { loader.classList.add('hidden'); }
-
-        video.addEventListener('waiting', showLoader);
-        video.addEventListener('playing', () => { hideLoader(); checkMuteState(); });
-        video.addEventListener('canplay', hideLoader);
-
-        function checkMuteState() {
-            unmuteBtn.classList.toggle('show', video.muted);
-        }
-        unmuteBtn.addEventListener('click', () => {
-            video.muted = false;
-            video.volume = 1.0;
-            unmuteBtn.classList.remove('show');
-        });
-
-        const stickyWrapper = document.getElementById('stickyWrapper');
-        const stickyObserver = new IntersectionObserver(
-            ([e]) => stickyWrapper.classList.toggle('is-stuck', e.intersectionRatio < 1),
-            { threshold: [1] }
-        );
-        stickyObserver.observe(stickyWrapper);
-
-        const miniPlayerClose = document.getElementById('miniPlayerClose');
-        const miniTapZone = document.getElementById('miniTapZone');
-        const miniSentinel = document.getElementById('miniPlayerSentinel');
-        let miniPlayerActive = false;
-        let miniPlayerManuallyClosed = false;
-
-        function activateMiniPlayer() {
-            if (miniPlayerActive || miniPlayerManuallyClosed || window.innerWidth >= MOBILE_BREAKPOINT) return;
-            miniPlayerActive = true;
-            stickyWrapper.classList.add('mini-player');
-        }
-        function deactivateMiniPlayer() {
-            if (!miniPlayerActive) return;
-            miniPlayerActive = false;
-            stickyWrapper.classList.remove('mini-player');
-        }
-        function expandMiniPlayer() {
-            stickyWrapper.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-        if (miniTapZone) miniTapZone.addEventListener('click', expandMiniPlayer);
-        if (miniPlayerClose) {
-            miniPlayerClose.addEventListener('click', (e) => {
-                e.stopPropagation();
-                miniPlayerManuallyClosed = true;
-                deactivateMiniPlayer();
-                video.pause();
-                iframePlayer.src = "";
-            });
-        }
-        if (miniSentinel) {
-            const miniObserver = new IntersectionObserver(([entry]) => {
-                if (window.innerWidth >= MOBILE_BREAKPOINT) { deactivateMiniPlayer(); return; }
-                if (miniPlayerManuallyClosed) return;
-                if (!entry.isIntersecting && entry.boundingClientRect.top < 0) {
-                    activateMiniPlayer();
-                } else {
-                    deactivateMiniPlayer();
-                }
-            }, { threshold: 0 });
-            miniObserver.observe(miniSentinel);
-        }
-        window.addEventListener('resize', () => {
-            if (window.innerWidth >= MOBILE_BREAKPOINT) deactivateMiniPlayer();
-        });
-
-        const AUTO_ROTATE_KEY = 'zionAutoRotate_v1';
-        let autoRotateEnabled = true;
-        try {
-            const stored = localStorage.getItem(AUTO_ROTATE_KEY);
-            autoRotateEnabled = stored === null ? true : stored === '1';
-        } catch (e) { }
-
-        function updateAutoRotateButton() {
-            const btn = document.getElementById('autoRotateBtn');
-            if (!btn) return;
-            btn.classList.toggle('active-toggle', autoRotateEnabled);
-            btn.title = autoRotateEnabled ? 'Auto-rotate: ON' : 'Auto-rotate: OFF';
-        }
-        function toggleAutoRotate() {
-            autoRotateEnabled = !autoRotateEnabled;
-            try { localStorage.setItem(AUTO_ROTATE_KEY, autoRotateEnabled ? '1' : '0'); } catch (e) {}
-            updateAutoRotateButton();
-        }
-        function handleOrientationChange(isLandscape) {
-            if (!autoRotateEnabled || window.innerWidth >= MOBILE_BREAKPOINT) return;
-            try {
-                if (isLandscape) {
-                    if (plyr && plyr.fullscreen && !plyr.fullscreen.active) plyr.fullscreen.enter();
-                } else {
-                    if (plyr && plyr.fullscreen && plyr.fullscreen.active) plyr.fullscreen.exit();
-                }
-            } catch (e) { }
-        }
-        if (window.matchMedia) {
-            const orientationMq = window.matchMedia('(orientation: landscape)');
-            const orientationHandler = (e) => handleOrientationChange(e.matches);
-            if (orientationMq.addEventListener) orientationMq.addEventListener('change', orientationHandler);
-            else if (orientationMq.addListener) orientationMq.addListener(orientationHandler);
-        }
-        plyr.on('enterfullscreen', () => {
-            if (screen.orientation && screen.orientation.lock) {
-                screen.orientation.lock('landscape').catch(() => {});
-            }
-        });
-        plyr.on('exitfullscreen', () => {
-            if (screen.orientation && screen.orientation.unlock) {
-                try { screen.orientation.unlock(); } catch (e) {}
-            }
-        });
-
-        const HEALTH_KEY = 'zionStreamHealth_v1';
-        let healthData = {};
-
-        function loadHealth() {
-            try {
-                const raw = localStorage.getItem(HEALTH_KEY);
-                healthData = raw ? JSON.parse(raw) : {};
-            } catch (e) {
-                healthData = {};
-            }
-        }
-        function saveHealth() {
-            try { localStorage.setItem(HEALTH_KEY, JSON.stringify(healthData)); } catch (e) { }
-        }
-        function getHealth(url) {
-            return healthData[url] || { success: 0, fail: 0, last: null };
-        }
-        function recordHealth(url, ok) {
-            const h = getHealth(url);
-            if (ok) { h.success += 1; h.last = 'ok'; } else { h.fail += 1; h.last = 'fail'; }
-            h.ts = Date.now();
-            healthData[url] = h;
-            saveHealth();
-        }
-        function healthRank(ch) {
-            const h = getHealth(ch.url);
-            let tier = 1;
-            if (h.success > 0 && h.last === 'ok') tier = 0;
-            else if (h.fail > 0 && h.last === 'fail' && h.success === 0) tier = 2;
-            return { tier, score: h.success - h.fail };
-        }
-        function sortByTrending(list) {
-            return [...list].sort((a, b) => {
-                const ra = healthRank(a), rb = healthRank(b);
-                if (ra.tier !== rb.tier) return ra.tier - rb.tier;
-                if (rb.score !== ra.score) return rb.score - ra.score;
-                return 0;
-            });
-        }
-        function refreshHealthDots() {
-            document.querySelectorAll('.channel-card').forEach(card => {
-                const url = card.dataset.url;
-                const h = getHealth(url);
-                let tier = 1;
-                if (h.success > 0 && h.last === 'ok') tier = 0;
-                else if (h.fail > 0 && h.last === 'fail' && h.success === 0) tier = 2;
-                const dot = card.querySelector('.health-dot');
-                if (dot) dot.className = 'health-dot ' + (tier === 0 ? 'dot-good' : tier === 2 ? 'dot-bad' : 'dot-unknown');
-            });
-        }
-
-        async function fetchAllPlaylists() {
-            document.getElementById('activeTitle').innerText = "Syncing All Live Servers...";
-            showLoader();
-            loadHealth();
-            updateAutoRotateButton();
-            try {
-                const [fifaRes, sportsRes, banglaRes, channelsRes] = await Promise.all([
-                    fetch(apiUrls.fifa).then(r => r.json()).catch(() => []),
-                    fetch(apiUrls.sports).then(r => r.json()).catch(() => []),
-                    fetch(apiUrls.bangla).then(r => r.json()).catch(() => []),
-                    fetch(apiUrls.channels).then(r => r.json()).catch(() => [])
-                ]);
-
-                database.fifa = Array.isArray(fifaRes) ? fifaRes : [];
-                database.sports = Array.isArray(sportsRes) ? sportsRes : [];
-                database.bangla = Array.isArray(banglaRes) ? banglaRes : [];
-                database.channels = Array.isArray(channelsRes) ? channelsRes : [];
-
-                renderTabWithTrending('fifa', 'fifaTabPanel');
-                renderTabWithTrending('sports', 'sportsTabPanel');
-                renderTabWithTrending('bangla', 'banglaTabPanel');
-                renderTabWithTrending('channels', 'channelsTabPanel');
-                renderTabWithTrending('newlinks', 'newlinksTabPanel');
-
-                autoPlayDefaultChannel();
-            } catch (error) {
-                console.error("Playlist sync failed:", error);
-                document.getElementById('activeTitle').innerText = "Sync Failed. Please Reload Page!";
-                hideLoader();
-            }
-        }
-
-        function buildCard(ch, index) {
-            const card = document.createElement('div');
-            card.className = 'channel-card';
-            card.style.setProperty('--i', index || 0);
-            card.dataset.url = ch.url;
-            card.dataset.name = ch.name || '';
-            card.dataset.type = ch.type || ''; 
-            card.onclick = function () { playWithMirrorFallback(ch); };
-
-            const logoSrc = ch.logo && ch.logo !== "" ? ch.logo : FALLBACK_LOGO;
-            const rank = healthRank(ch);
-            const dotClass = rank.tier === 0 ? 'dot-good' : rank.tier === 2 ? 'dot-bad' : 'dot-unknown';
-
-            card.innerHTML = `
-                <span class="health-dot ${dotClass}"></span>
-                <img src="${logoSrc}" class="logo-img" alt="${ch.name}" onerror="this.src='${FALLBACK_LOGO}'">
-                <div class="card-info-box">
-                    <div class="card-name">${ch.name}</div>
-                </div>
-            `;
-            return card;
-        }
-
-        function renderGrid(channels, container) {
-            container.innerHTML = "";
-            if (!channels || channels.length === 0) {
-                container.innerHTML = `<div class="text-muted text-center p-3" style="grid-column: 1 / -1;">No channels live.</div>`;
-                return;
-            }
-            channels.forEach((ch, i) => container.appendChild(buildCard(ch, i)));
-        }
-
-        function renderTabWithTrending(key, panelId) {
-            const panel = document.getElementById(panelId);
-            if (!panel) return;
-
-            const channels = database[key] || [];
-            panel.innerHTML = "";
-
-            if (channels.length === 0) {
-                panel.innerHTML = `<div class="text-muted text-center p-3">No channels live.</div>`;
-                return;
-            }
-
-            const sorted = sortByTrending(channels);
-            let trending = sorted.filter(ch => healthRank(ch).tier !== 2).slice(0, 8);
-            if (trending.length === 0) trending = sorted.slice(0, 8);
-
-            const trendHeading = document.createElement('div');
-            trendHeading.className = 'section-heading';
-            trendHeading.innerHTML = `<i class="bi bi-fire"></i> Trending Now`;
-            panel.appendChild(trendHeading);
-
-            const trendGrid = document.createElement('div');
-            trendGrid.className = 'iptv-grid-row trending-row';
-            renderGrid(trending, trendGrid);
-            panel.appendChild(trendGrid);
-
-            if (key === 'channels' || key === 'newlinks') {
-                renderCountryBrowser(channels, panel);
-            } else {
-                const allHeading = document.createElement('div');
-                allHeading.className = 'section-heading';
-                allHeading.innerText = 'All Channels';
-                panel.appendChild(allHeading);
-
-                const allGrid = document.createElement('div');
-                allGrid.className = 'iptv-grid-row';
-                renderGrid(sorted, allGrid);
-                panel.appendChild(allGrid);
-            }
-        }
-
-        function renderCountryBrowser(channels, panel) {
-            const groups = {};
-            channels.forEach(ch => {
-                const g = (ch.group && ch.group.trim()) ? ch.group.trim() : 'Other';
-                if (!groups[g]) groups[g] = [];
-                groups[g].push(ch);
-            });
-            const countryNames = Object.keys(groups).sort((a, b) => a.localeCompare(b));
-
-            const browseHeading = document.createElement('div');
-            browseHeading.className = 'section-heading';
-            browseHeading.innerText = 'Browse by Category';
-            panel.appendChild(browseHeading);
-
-            const pillRow = document.createElement('div');
-            pillRow.className = 'country-pill-row';
-
-            const allPill = document.createElement('button');
-            allPill.type = 'button';
-            allPill.className = 'country-pill' + (activeCountryFilter === null ? ' active' : '');
-            allPill.innerText = `All (${channels.length})`;
-            allPill.onclick = () => { activeCountryFilter = null; renderTabWithTrending(panel.id.replace('TabPanel', ''), panel.id); };
-            pillRow.appendChild(allPill);
-
-            countryNames.forEach(name => {
-                const pill = document.createElement('button');
-                pill.type = 'button';
-                pill.className = 'country-pill' + (activeCountryFilter === name ? ' active' : '');
-                pill.innerText = `${name} (${groups[name].length})`;
-                pill.onclick = () => { activeCountryFilter = name; renderTabWithTrending(panel.id.replace('TabPanel', ''), panel.id); };
-                pillRow.appendChild(pill);
-            });
-            panel.appendChild(pillRow);
-
-            const gridHeading = document.createElement('div');
-            gridHeading.className = 'section-heading';
-            gridHeading.innerText = activeCountryFilter ? activeCountryFilter : 'All Channels';
-            panel.appendChild(gridHeading);
-
-            const grid = document.createElement('div');
-            grid.className = 'iptv-grid-row';
-            const listToShow = activeCountryFilter ? sortByTrending(groups[activeCountryFilter]) : sortByTrending(channels);
-            renderGrid(listToShow, grid);
-            panel.appendChild(grid);
-        }
-
-        let playToken = 0;
-
-        function createProxyHlsLoader(ch) {
-            const BaseLoader = Hls.DefaultConfig.loader;
-            return class ProxyLoader extends BaseLoader {
-                load(context, config, callbacks) {
-                    context.url = buildProxyUrl(context.url, ch);
-                    super.load(context, config, callbacks);
-                }
-            };
-        }
-
-        function applyDashProxy(player, ch) {
-            if (!PROXY_BASE_URL) return;
-            player.extend("RequestModifier", function () {
-                return {
-                    modifyRequestHeader: function (xhr) { return xhr; },
-                    modifyRequestURL: function (url) { return buildProxyUrl(url, ch); }
-                };
-            }, true);
-        }
-
-        // --- NEW LOGIC: LINK EXTRACTION VIA CORS PROXY ---
-        async function playManualStream() {
-            const inputUrl = document.getElementById('manualLinkInput').value.trim();
-            if (!inputUrl) return alert("Please enter a valid link.");
-
-            // Check if it's already a direct video link or embed link
-            const isDirectStream = inputUrl.includes('.m3u8') || inputUrl.includes('.mpd');
-            const isEmbed = inputUrl.includes('embed') || inputUrl.includes('iframe') || inputUrl.includes('e.php');
-
-            if (isDirectStream || isEmbed) {
-                let type = 'iframe'; 
-                if (inputUrl.includes('.m3u8')) type = 'hls';
-                else if (inputUrl.includes('.mpd')) type = 'dash';
-                
-                playWithMirrorFallback({ name: "Manual Stream", url: inputUrl, type: type, logo: FALLBACK_LOGO });
-                stickyWrapper.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                return;
-            }
-
-            // If it's a normal website URL, try to extract links using a public CORS proxy
-            document.getElementById('activeTitle').innerText = "Extracting link from website...";
-            showLoader();
-            
-            try {
-                // Using allorigins as a free CORS proxy to fetch HTML content
-                const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(inputUrl)}`;
-                const response = await fetch(proxyUrl);
-                const data = await response.json();
-                const html = data.contents;
-                
-                // Regex to find .m3u8 or .mpd links within the HTML source
-                const streamMatch = html.match(/(https?:\/\/[^\s"'<>]+\.(?:m3u8|mpd)[^\s"'<>]*)/i);
-                
-                if (streamMatch && streamMatch[1]) {
-                    const extractedUrl = streamMatch[1];
-                    let type = extractedUrl.includes('.m3u8') ? 'hls' : 'dash';
-                    playWithMirrorFallback({ name: "Extracted Stream", url: extractedUrl, type: type, logo: FALLBACK_LOGO });
-                    stickyWrapper.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                } else {
-                    hideLoader();
-                    alert("Could not find any visible .m3u8 or .mpd stream on that webpage. The site might be protected or encrypting its links.");
-                    document.getElementById('activeTitle').innerText = "Extraction Failed";
-                }
-            } catch (error) {
-                hideLoader();
-                alert("Failed to fetch the website. It might be blocking proxy requests.");
-                document.getElementById('activeTitle').innerText = "Extraction Failed";
-            }
-        }
-
-        function switchStandardChannel(channelObj, onResult) {
-            const myToken = ++playToken;
-            savedCurrentChannelData = channelObj;
-            miniPlayerManuallyClosed = false; 
-            showLoader();
-            loader.querySelector('span').innerText = 'Loading Stream';
-
-            document.querySelectorAll('.channel-card').forEach(c => {
-                c.classList.toggle('active', c.dataset.url === channelObj.url);
-            });
-
-            document.getElementById('activeTitle').innerText = channelObj.name;
-            const activeLogo = document.getElementById('activeLogo');
-            activeLogo.src = channelObj.logo && channelObj.logo !== "" ? channelObj.logo : FALLBACK_LOGO;
-            activeLogo.style.display = 'inline-block';
-
-            const isIframe = channelObj.type === 'iframe' || (!channelObj.url.includes('.m3u8') && !channelObj.url.includes('.mpd'));
-
-            if (isIframe) {
-                plyrWrapper.classList.add('hidden');
-                iframePlayer.classList.remove('hidden');
-                
-                video.pause();
-                if (hls) { hls.destroy(); hls = null; }
-                if (dashPlayer) { dashPlayer.reset(); dashPlayer = null; }
-
-                iframePlayer.src = channelObj.url;
-
-                setTimeout(() => {
-                    if (myToken === playToken) {
-                        hideLoader();
-                        recordHealth(channelObj.url, true);
-                        refreshHealthDots();
-                        if (onResult) onResult(true);
-                    }
-                }, 1500);
-                return;
-            }
-
-            iframePlayer.src = "";
-            iframePlayer.classList.add('hidden');
-            plyrWrapper.classList.remove('hidden');
-
-            if (hls) { hls.destroy(); hls = null; }
-            if (dashPlayer) { dashPlayer.reset(); dashPlayer = null; }
-
-            let settled = false;
-            let watchdog;
-            const finish = (ok) => {
-                if (settled || myToken !== playToken) return;
-                settled = true;
-                clearTimeout(watchdog);
-                video.removeEventListener('playing', onPlaying);
-                video.removeEventListener('error', onError);
-                recordHealth(channelObj.url, ok);
-                refreshHealthDots();
-                if (onResult) onResult(ok);
-            };
-            const onPlaying = () => finish(true);
-            const onError = () => finish(false);
-            video.addEventListener('playing', onPlaying);
-            video.addEventListener('error', onError);
-            watchdog = setTimeout(() => finish(false), PLAY_TIMEOUT_MS);
-
-            try {
-                if (channelObj.type === 'dash' || channelObj.url.includes('.mpd')) {
-                    dashPlayer = dashjs.MediaPlayer().create();
-                    applyDashProxy(dashPlayer, channelObj);
-
-                    if (channelObj.kid && channelObj.key) {
-                        dashPlayer.setProtectionData({
-                            "org.w3.clearkey": {
-                                "clearkeys": { [channelObj.kid]: channelObj.key }
-                            }
-                        });
-                    }
-
-                    const dashManifestUrl = PROXY_BASE_URL ? buildProxyUrl(channelObj.url, channelObj) : channelObj.url;
-                    dashPlayer.initialize(video, dashManifestUrl, true);
-                    dashPlayer.on(dashjs.MediaPlayer.events.STREAM_INITIALIZED, function () {
-                        video.muted = false;
-                        video.volume = 1.0;
-                    });
-                    dashPlayer.on(dashjs.MediaPlayer.events.ERROR, function () { finish(false); });
-                } else {
-                    if (Hls.isSupported()) {
-                        hls = new Hls({
-                            maxBufferLength: 40,
-                            maxMaxBufferLength: 80,
-                            enableWorker: true,
-                            liveSyncDurationCount: 3,
-                            loader: createProxyHlsLoader(channelObj)
-                        });
-                        hls.loadSource(channelObj.url);
-                        hls.attachMedia(video);
-                        hls.on(Hls.Events.MANIFEST_PARSED, function () {
-                            video.muted = false;
-                            video.volume = 1.0;
-                            video.play().catch(() => {
-                                video.muted = true;
-                                video.play().then(checkMuteState);
-                            });
-                        });
-                        hls.on(Hls.Events.ERROR, function (event, data) {
-                            if (data.fatal) {
-                                loader.querySelector('span').innerText = 'Stream Error — switching source';
-                                showLoader();
-                                finish(false);
-                            }
-                        });
-                    } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
-                        video.src = PROXY_BASE_URL ? buildProxyUrl(channelObj.url, channelObj) : channelObj.url;
-                        video.play().catch(() => finish(false));
-                    } else {
-                        finish(false);
-                    }
-                }
-            } catch (e) {
-                finish(false);
-            }
-        }
-
-        function getMirrorsForChannel(channelObj) {
-            const all = [...database.fifa, ...database.sports, ...database.bangla, ...database.channels, ...database.newlinks];
-            const target = (channelObj.name || '').trim().toLowerCase();
-            const matches = all.filter(c => (c.name || '').trim().toLowerCase() === target);
-            const others = matches.filter(c => c.url !== channelObj.url);
-            return [channelObj, ...sortByTrending(others)];
-        }
-
-        function playWithMirrorFallback(channelObj, attemptIndex = 0, mirrorList = null) {
-            const list = mirrorList || getMirrorsForChannel(channelObj);
-            if (attemptIndex >= Math.min(list.length, MAX_MIRROR_ATTEMPTS)) {
-                loader.querySelector('span').innerText = 'All sources failed — try another channel';
-                showLoader();
-                return;
-            }
-            const candidate = list[attemptIndex];
-            switchStandardChannel(candidate, (ok) => {
-                if (!ok) playWithMirrorFallback(channelObj, attemptIndex + 1, list);
-            });
-        }
-
-        function autoPlayBestChannel(list, attemptIndex = 0) {
-            if (!list || list.length === 0) return;
-            if (attemptIndex >= Math.min(list.length, MAX_AUTO_ATTEMPTS)) {
-                if (list[0]) switchStandardChannel(list[0]);
-                return;
-            }
-            const candidate = list[attemptIndex];
-            switchStandardChannel(candidate, (ok) => {
-                if (!ok) autoPlayBestChannel(list, attemptIndex + 1);
-            });
-        }
-
-        function reloadCurrentStream() {
-            if (savedCurrentChannelData) {
-                reloadBtn.classList.add('spinning');
-                playWithMirrorFallback(savedCurrentChannelData);
-                setTimeout(() => reloadBtn.classList.remove('spinning'), 600);
-            }
-        }
-
-        function togglePanelTab(tabName, buttonElement) {
-            document.querySelectorAll('.tab-trigger').forEach(t => t.classList.remove('active'));
-            buttonElement.classList.add('active');
-
-            document.getElementById('fifaTabPanel').classList.add('panel-grid-hidden');
-            document.getElementById('sportsTabPanel').classList.add('panel-grid-hidden');
-            document.getElementById('banglaTabPanel').classList.add('panel-grid-hidden');
-            document.getElementById('channelsTabPanel').classList.add('panel-grid-hidden');
-            document.getElementById('newlinksTabPanel').classList.add('panel-grid-hidden');
-
-            if (tabName === 'fifa') {
-                document.getElementById('fifaTabPanel').classList.remove('panel-grid-hidden');
-            } else if (tabName === 'newlinks') { 
-                document.getElementById('newlinksTabPanel').classList.remove('panel-grid-hidden');
-            } else if (tabName === 'sports') {
-                document.getElementById('sportsTabPanel').classList.remove('panel-grid-hidden');
-            } else if (tabName === 'bangla') {
-                document.getElementById('banglaTabPanel').classList.remove('panel-grid-hidden');
-            } else if (tabName === 'channels') {
-                document.getElementById('channelsTabPanel').classList.remove('panel-grid-hidden');
-            }
-        }
-
-        function autoPlayDefaultChannel() {
-            if (!database.fifa || database.fifa.length === 0) return;
-            const sorted = sortByTrending(database.fifa);
-            autoPlayBestChannel(sorted, 0);
-        }
-
-        window.addEventListener('DOMContentLoaded', () => {
-            fetchAllPlaylists();
-        });
-    </script>
 </body>
 </html>
